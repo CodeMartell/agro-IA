@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Apresentacao Final</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #ffffff;
+      --muted: #d1d5db;
+      --accent: #22c55e;
+      --accent-soft: #86efac;
+      --line: rgba(148, 163, 184, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .deck { display: flex; width: 100vw; height: 100vh; transition: transform 0.45s ease; }
+    .slide {
+      width: 100vw; height: 100vh; flex-shrink: 0; overflow: auto;
+      padding: 42px 48px 60px;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%);
+    }
+    h1, h2, h3, h4 { margin: 0 0 10px 0; color: #fff; }
+    h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+    h2 { font-size: clamp(1.5rem, 3.1vw, 2.1rem); }
+    h3 { font-size: clamp(1.05rem, 2vw, 1.25rem); color: #bbf7d0; }
+    h4 { font-size: 1rem; color: #86efac; }
+    p, li { font-size: clamp(0.98rem, 1.3vw, 1.08rem); line-height: 1.45; color: #fff; }
+    .muted { color: var(--muted); }
+    .subtitle { margin-bottom: 14px; }
+
+    .cover { max-width: 1220px; margin: 0 auto; display: grid; gap: 18px; }
+    .value-box {
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      border: 1px solid rgba(187, 247, 208, 0.65);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 16px;
+      max-width: 980px;
+    }
+    .author-inline { margin: 6px 0 0 0; color: #ecfccb; font-weight: 600; }
+
+    .flow-row {
+      margin-top: 4px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .node {
+      min-width: 0; position: relative; text-align: center; white-space: normal;
+      padding: 11px 12px; border-radius: 10px; font-weight: 600;
+      background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(125, 211, 252, 0.45);
+    }
+    .node:not(:last-child)::after {
+      content: "→"; position: absolute; right: -10px; top: 50%; transform: translateY(-50%);
+      color: var(--accent-soft); font-size: 1.2rem; font-weight: 700;
+    }
+
+    .section-header {
+      display: flex; justify-content: space-between; gap: 10px; align-items: end; margin-bottom: 10px;
+      border-bottom: 1px solid var(--line); padding-bottom: 8px;
+    }
+    .badge {
+      font-size: 0.85rem; padding: 3px 8px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.2); color: #bbf7d0; border: 1px solid rgba(134, 239, 172, 0.45);
+      white-space: nowrap;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(290px, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 12px; }
+    .card {
+      background: rgba(31, 41, 55, 0.97); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    }
+    .card ul { margin: 4px 0 0 17px; padding: 0; }
+    code { color: #d1fae5; background: rgba(6, 78, 59, 0.65); border-radius: 5px; padding: 2px 4px; }
+    .kpi { font-size: 1.3rem; font-weight: 700; color: #86efac; }
+    .small { font-size: 0.9rem; color: var(--muted); }
+
+    .counter {
+      position: fixed; right: 12px; bottom: 10px; z-index: 20;
+      font-size: 0.92rem; color: #e5e7eb; background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px;
+    }
+
+    @media (max-width: 980px) {
+      .slide { padding: 22px 18px 56px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .flow-row { grid-template-columns: 1fr; gap: 8px; }
+      .node:not(:last-child)::after {
+        content: "↓"; right: 50%; top: auto; bottom: -13px; transform: translateX(50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide">
+      <div class="cover">
+        <div>
+          <h1>AgroSense - Horta Inteligente</h1>
+          <p class="subtitle muted">Sistema de apoio à decisão de irrigação com IoT + Machine Learning</p>
+          <div class="value-box">
+            <strong>Valor do projeto:</strong> usar dados de sensores para recomendar irrigação no momento certo, reduzindo desperdício de água e preparando a automação da bomba.
+          </div>
+          <p class="author-inline">(Rômulo Lira)</p>
+        </div>
+        <div class="flow-row">
+          <div class="node">Coleta<br>ESP32 + Sensores</div>
+          <div class="node">Processamento<br>Limpeza e Qualidade</div>
+          <div class="node">Machine Learning<br>Random Forest</div>
+          <div class="node">Decisão<br>Irrigar / Não Irrigar</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="section-header">
+        <h2>1. Análise Exploratória e Mineração</h2>
+        <span class="badge">Rubrica 1.1 • 1.2 • 1.3</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1.1 Limpeza de Dados</h3>
+          <ul>
+            <li>Leitura robusta do <code>agrosense_dataset.csv</code> com esquema fixo de colunas.</li>
+            <li>Conversão de tipos: timestamp para datetime UTC e sensores para numérico.</li>
+            <li>Tratamento de faltantes com mediana para variáveis ambientais.</li>
+            <li>Remoção de leituras inconsistentes via <code>alerta_anomalia == 0</code>.</li>
+            <li>Filtro físico: solo/luz/umidade entre 0-100 e temperatura plausível.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.2 Análise Exploratória</h3>
+          <ul>
+            <li>Heatmap de correlação para verificar dependências entre variáveis e rótulo.</li>
+            <li>Série temporal de <code>solo_percent</code> junto com <code>temperatura_c</code> e <code>luz_percent</code>.</li>
+            <li>Reamostragem em 5 minutos para reduzir ruído e destacar padrão operacional.</li>
+            <li>Artefatos gerados: <code>heatmap_correlacao.png</code> e <code>serie_temporal_solo_temp_luz.png</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <h3>1.3 Interpretação Inicial (insight agronômico)</h3>
+        <div class="grid-3">
+          <div>
+            <h4>Dinâmica ambiental</h4>
+            <p>Temperatura e luz elevadas aumentam a demanda evaporativa do sistema solo-planta-atmosfera.</p>
+          </div>
+          <div>
+            <h4>Granularidade de coleta</h4>
+            <p>Amostragem frequente captura quedas rápidas de umidade e permite reação preventiva.</p>
+          </div>
+          <div>
+            <h4>Evapotranspiração</h4>
+            <p>O comportamento do solo segue a lógica de maior perda hídrica em períodos de maior radiação e calor.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="section-header">
+        <h2>2. Implementação de Modelos</h2>
+        <span class="badge">Rubrica 2.1 • 2.2 • 2.3</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>2.1 Separação de Dados</h3>
+          <ul>
+            <li>Split temporal <strong>80/20</strong> (treino/teste), preservando ordem cronológica.</li>
+            <li>Justificativa: evita vazamento entre leituras próximas no tempo.</li>
+            <li>Representa cenário real: prever necessidade futura com histórico passado.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.2 Algoritmo de Classificação</h3>
+          <ul>
+            <li>Modelo: <code>RandomForestClassifier</code> (Scikit-learn).</li>
+            <li>Alvo: <code>needs_irrigation_label</code>.</li>
+            <li>Features: solo, luz, temperatura, umidade do ar e estado de irrigação.</li>
+            <li>Uso de <code>class_weight="balanced"</code> para reduzir viés de classe.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <h3>2.3 Refinamento e Generalização</h3>
+        <div class="grid-3">
+          <div>
+            <h4>Hiperparâmetros</h4>
+            <p>Ajuste de <code>max_depth</code> e <code>min_samples_leaf</code> para controlar complexidade.</p>
+          </div>
+          <div>
+            <h4>Validação temporal</h4>
+            <p><code>TimeSeriesSplit</code> em múltiplas janelas para validar estabilidade em condições climáticas diferentes.</p>
+          </div>
+          <div>
+            <h4>Controle de overfitting</h4>
+            <p>Folhas maiores e árvores menos profundas evitam memorização de ruído do sensor.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="section-header">
+        <h2>3. Avaliação de Performance e Insights</h2>
+        <span class="badge">Rubrica 3.1 • 3.2</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>3.1 Métricas de Desempenho</h3>
+          <p class="kpi">F1-Score (teste): 1.0000</p>
+          <p>Matriz de confusão: <code>[[26819, 0], [0, 54974]]</code></p>
+          <ul>
+            <li>F1-Score foi usado por equilibrar precisão e recall.</li>
+            <li>Matriz mostra separação forte entre classes no conjunto avaliado.</li>
+          </ul>
+          <p class="small">Arquivos: <code>matriz_confusao.png</code> e <code>metricas_modelo.json</code>.</p>
+        </div>
+        <div class="card">
+          <h3>Risco Crítico: Falso Negativo</h3>
+          <ul>
+            <li>FN significa não irrigar quando a planta precisa de água.</li>
+            <li>Consequência: estresse hídrico, queda de vigor e impacto na produtividade.</li>
+            <li>No contexto da horta, minimizar FN é prioridade operacional.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px;">
+        <h3>3.2 Análise Crítica e Viabilidade do Sistema</h3>
+        <div class="grid-3">
+          <div>
+            <h4>Papel do modelo</h4>
+            <p>Atua como o “cérebro” da irrigação futura, convertendo dados em decisão acionável.</p>
+          </div>
+          <div>
+            <h4>Eficiência e automação</h4>
+            <p>Base pronta para fechar o ciclo com MQTT + acionamento de bomba.</p>
+          </div>
+          <div>
+            <h4>Sustentabilidade</h4>
+            <p>Irrigação sob demanda reduz desperdício hídrico e melhora resiliência produtiva.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="counter" id="counter">Slide 1/4</div>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    const counter = document.getElementById("counter");
+    let current = 0;
+    function render() {
+      deck.style.transform = `translateX(-${current * 100}vw)`;
+      counter.textContent = `Slide ${current + 1}/${total}`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") current = Math.max(current - 1, 0);
+      render();
+    });
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta > 35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Horta Inteligente</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111827;
+      --text: #ffffff;
+      --muted: #d1d5db;
+      --accent: #22c55e;
+      --accent-soft: #86efac;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .deck { display: flex; width: 100vw; height: 100vh; transition: transform 0.45s ease; }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      padding: 44px 52px 60px;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%);
+      overflow: auto;
+    }
+    h1, h2, h3 { margin: 0 0 12px 0; color: #ffffff; }
+    h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+    h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+    h3 { font-size: clamp(1.1rem, 2vw, 1.35rem); color: #bbf7d0; }
+    p, li { color: #ffffff; font-size: clamp(1rem, 1.4vw, 1.1rem); line-height: 1.5; }
+    .muted { color: var(--muted); }
+
+    .cover { display: grid; grid-template-columns: 1fr; gap: 20px; max-width: 1200px; margin: 0 auto; }
+    .value-box {
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      border: 1px solid rgba(187, 247, 208, 0.65);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      max-width: 920px;
+      color: #ffffff;
+    }
+    .author-inline {
+      margin-top: 10px;
+      font-size: 1rem;
+      color: #ecfccb;
+      font-weight: 600;
+    }
+
+    .flow-row {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .node {
+      min-width: 0;
+      position: relative;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+      font-weight: 600;
+      white-space: normal;
+    }
+    .node:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-soft);
+      font-size: 1.3rem;
+      font-weight: 700;
+      z-index: 3;
+    }
+
+    .grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 14px; }
+    .card {
+      background: rgba(31, 41, 55, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card p, .card li, .card ul { color: #ffffff; }
+    .card ul { margin: 6px 0 0 18px; }
+    code { color: #d1fae5; background: rgba(6, 78, 59, 0.6); border-radius: 6px; padding: 2px 5px; }
+
+    .counter {
+      position: fixed;
+      right: 14px;
+      bottom: 10px;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+
+    @media (max-width: 860px) {
+      .slide { padding: 24px 22px 56px; }
+      .grid { grid-template-columns: 1fr; }
+      .flow-row { grid-template-columns: 1fr; gap: 10px; }
+      .node:not(:last-child)::after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -14px;
+        transform: translateX(50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide">
+      <div class="cover">
+        <div>
+          <h1>AgroSense - Horta Inteligente</h1>
+          <p class="muted">Decisão de irrigação orientada por dados para eficiência hídrica e saúde vegetal.</p>
+          <div class="value-box">
+            <strong>Valor do projeto:</strong> transformar leituras de sensores em recomendação prática de irrigação, com base pronta para automação.
+          </div>
+          <p class="author-inline">Aluno: Rômulo Lira</p>
+        </div>
+        <div class="flow-row">
+          <div class="node">Coleta (ESP32 + Sensores)</div>
+          <div class="node">Processamento de Dados</div>
+          <div class="node">Machine Learning</div>
+          <div class="node">Decisão de Irrigação</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>1. Análise Exploratória e Mineração</h2>
+      <div class="grid">
+        <div class="card"><h3>1.1 Limpeza de Dados</h3><ul><li>Tratamento de ausentes e padronização de tipos.</li><li>Filtro com <code>alerta_anomalia == 0</code>.</li><li>Validação física dos sensores.</li></ul></div>
+        <div class="card"><h3>1.2 Exploração</h3><ul><li>Heatmap de correlação ambiental.</li><li>Série temporal de solo, temperatura e luz.</li></ul></div>
+        <div class="card"><h3>1.3 Interpretação</h3><ul><li>Luz e temperatura aceleram perda hídrica.</li><li>Granularidade alta melhora detecção de estresse.</li></ul></div>
+        <div class="card"><h3>Saída da Etapa</h3><p>Base confiável para modelagem preditiva.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>2. Implementação de Modelos</h2>
+      <div class="grid">
+        <div class="card"><h3>2.1 Split Temporal</h3><ul><li>Divisão 80/20 temporal.</li><li>Evita vazamento e simula operação real.</li></ul></div>
+        <div class="card"><h3>2.2 Random Forest</h3><ul><li>Classificação de <code>needs_irrigation_label</code>.</li><li>Entradas: solo, luz, temperatura, umidade e irrigado.</li></ul></div>
+        <div class="card"><h3>2.3 Refinamento</h3><ul><li>Busca de <code>max_depth</code> e <code>min_samples_leaf</code>.</li><li><code>TimeSeriesSplit</code> para generalização.</li></ul></div>
+        <div class="card"><h3>Resultado</h3><p>Modelo estável para apoiar decisão de irrigação.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>3. Avaliação de Performance e Insights</h2>
+      <div class="grid">
+        <div class="card"><h3>3.1 Métricas</h3><ul><li>F1-Score e Matriz de Confusão.</li><li>Leitura de erros críticos.</li></ul></div>
+        <div class="card"><h3>Risco Operacional</h3><ul><li>Falso negativo: deixar de irrigar quando necessário.</li><li>Impacto direto na saúde da planta.</li></ul></div>
+        <div class="card"><h3>3.2 Viabilidade</h3><ul><li>Modelo como cérebro da irrigação inteligente.</li><li>Conecta dados ambientais à ação de manejo.</li></ul></div>
+        <div class="card"><h3>Impacto</h3><p>Eficiência hídrica, sustentabilidade e base para automação.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="counter" id="counter">Slide 1/4</div>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    const counter = document.getElementById("counter");
+    let current = 0;
+    function render() {
+      deck.style.transform = `translateX(-${current * 100}vw)`;
+      counter.textContent = `Slide ${current + 1}/${total}`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") current = Math.max(current - 1, 0);
+      render();
+    });
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta > 35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Horta Inteligente</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #ffffff;
+      --muted: #d1d5db;
+      --accent: #22c55e;
+      --accent-soft: #86efac;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .deck {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      transition: transform 0.45s ease;
+    }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      padding: 44px 52px 60px;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%);
+      overflow: auto;
+    }
+    h1, h2, h3 { margin: 0 0 12px 0; color: #ffffff; }
+    h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+    h2 { font-size: clamp(1.5rem, 3.2vw, 2.1rem); }
+    h3 { font-size: clamp(1.1rem, 2vw, 1.35rem); color: #bbf7d0; }
+    p, li { color: #ffffff; font-size: clamp(1rem, 1.4vw, 1.1rem); line-height: 1.5; }
+    .muted { color: var(--muted); }
+
+    .cover {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .author {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .value-box {
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      border: 1px solid rgba(187, 247, 208, 0.65);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px 18px;
+      max-width: 920px;
+      color: #ffffff;
+    }
+
+    .flow-row {
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .node {
+      min-width: 0;
+      position: relative;
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+      font-weight: 600;
+      white-space: normal;
+    }
+    .node:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent-soft);
+      font-size: 1.3rem;
+      font-weight: 700;
+      z-index: 3;
+    }
+
+    .grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: rgba(31, 41, 55, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.42);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .card p, .card li, .card ul { color: #ffffff; }
+    .card ul { margin: 6px 0 0 18px; }
+    code {
+      color: #d1fae5;
+      background: rgba(6, 78, 59, 0.6);
+      border-radius: 6px;
+      padding: 2px 5px;
+    }
+
+    .counter {
+      position: fixed;
+      right: 14px;
+      bottom: 10px;
+      font-size: 0.95rem;
+      color: #e5e7eb;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 5px 9px;
+    }
+
+    @media (max-width: 860px) {
+      .slide { padding: 24px 22px 56px; }
+      .grid { grid-template-columns: 1fr; }
+      .cover { max-width: 100%; }
+      .flow-row { grid-template-columns: 1fr; gap: 10px; }
+      .node {
+        min-width: 0;
+        white-space: normal;
+      }
+      .node:not(:last-child)::after {
+        content: "↓";
+        right: 50%;
+        top: auto;
+        bottom: -14px;
+        transform: translateX(50%);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide">
+      <div class="cover">
+        <p class="author">romulo da silva lira</p>
+        <div>
+          <h1>AgroSense - Horta Inteligente</h1>
+          <p class="muted">Decisão de irrigação orientada por dados para eficiência hídrica e saúde vegetal.</p>
+          <div class="value-box">
+            <strong>Valor do projeto:</strong> transformar leituras de sensores em recomendação prática de irrigação, com base pronta para automação.
+          </div>
+        </div>
+        <div class="flow-row">
+          <div class="node">Coleta (ESP32 + Sensores)</div>
+          <div class="node">Processamento de Dados</div>
+          <div class="node">Machine Learning</div>
+          <div class="node">Decisão de Irrigação</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>1. Análise Exploratória e Mineração</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>1.1 Limpeza de Dados</h3>
+          <ul>
+            <li>Tratamento de ausentes e padronização de tipos.</li>
+            <li>Filtro de inconsistências com <code>alerta_anomalia == 0</code>.</li>
+            <li>Validação física dos sensores.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.2 Exploração</h3>
+          <ul>
+            <li>Heatmap para correlação entre variáveis ambientais.</li>
+            <li>Série temporal de solo, temperatura e luz.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.3 Interpretação</h3>
+          <ul>
+            <li>Luz e temperatura elevadas aceleram perda hídrica.</li>
+            <li>Granularidade alta melhora detecção de estresse.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Saída da Etapa</h3>
+          <p>Base confiável para modelagem preditiva.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>2. Implementação de Modelos</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>2.1 Split Temporal</h3>
+          <ul>
+            <li>Divisão 80/20 por ordem temporal.</li>
+            <li>Evita vazamento e simula operação real.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.2 Random Forest</h3>
+          <ul>
+            <li>Classificação de <code>needs_irrigation_label</code>.</li>
+            <li>Entradas: solo, luz, temperatura, umidade e irrigado.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.3 Refinamento</h3>
+          <ul>
+            <li>Busca de <code>max_depth</code> e <code>min_samples_leaf</code>.</li>
+            <li><code>TimeSeriesSplit</code> para generalização.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Resultado</h3>
+          <p>Modelo estável para apoiar decisão de irrigação.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>3. Avaliação de Performance e Insights</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>3.1 Métricas</h3>
+          <ul>
+            <li>F1-Score e Matriz de Confusão.</li>
+            <li>Leitura de erros críticos.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Risco Operacional</h3>
+          <ul>
+            <li>Falso negativo: deixar de irrigar quando necessário.</li>
+            <li>Impacto direto na saúde da planta.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3.2 Viabilidade</h3>
+          <ul>
+            <li>Modelo como cérebro da irrigação inteligente.</li>
+            <li>Conecta dados ambientais à ação de manejo.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Impacto</h3>
+          <p>Eficiência hídrica, sustentabilidade e base para automação.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="counter" id="counter">Slide 1/4</div>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    const counter = document.getElementById("counter");
+    let current = 0;
+    function render() {
+      deck.style.transform = `translateX(-${current * 100}vw)`;
+      counter.textContent = `Slide ${current + 1}/${total}`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") current = Math.max(current - 1, 0);
+      render();
+    });
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta > 35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Horta Inteligente</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --text: #e5e7eb;
+      --muted: #cbd5e1;
+      --title: #bbf7d0;
+      --card-bg: #f8fafc;
+      --card-border: #cbd5e1;
+      --card-text: #0f172a;
+      --accent: #22c55e;
+      --accent-soft: #86efac;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+    .deck { display: flex; width: 100vw; height: 100vh; transition: transform 0.45s ease; }
+    .slide { width: 100vw; height: 100vh; flex-shrink: 0; padding: 52px 64px; background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%); }
+    h1, h2, h3 { margin: 0 0 14px 0; }
+    h1 { font-size: 2.5rem; color: var(--title); }
+    h2 { font-size: 2rem; color: var(--title); }
+    h3 { font-size: 1.3rem; color: #075985; }
+    p, li { font-size: 1.08rem; line-height: 1.55; }
+    .muted { color: var(--muted); }
+    .cover { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; height: calc(100vh - 104px); }
+    .author { position: absolute; top: 4px; right: 6px; font-size: 0.95rem; color: #cbd5e1; opacity: 0.9; }
+    .hero-subtitle { margin-top: 10px; max-width: 700px; font-size: 1.2rem; }
+    .value-box { margin-top: 22px; padding: 18px; border-left: 4px solid var(--accent); background: rgba(3, 228, 89, 0.753); border-radius: 10px; max-width: 740px; }
+    .flow { display: grid; gap: 12px; }
+    .node { padding: 14px 16px; text-align: center; border-radius: 10px; border: 1px solid rgba(134, 239, 172, 0.4); background: rgba(34, 197, 94, 0.12); font-weight: 600; opacity: 0; transform: translateY(8px); animation: reveal 0.5s forwards; }
+    .node:nth-child(1) { animation-delay: 0.25s; }
+    .node:nth-child(2) { animation-delay: 0.55s; }
+    .node:nth-child(3) { animation-delay: 0.85s; }
+    .node:nth-child(4) { animation-delay: 1.15s; }
+    .arrow { text-align: center; color: var(--accent-soft); font-size: 1.25rem; animation: pulse 1.1s infinite; }
+    @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+    .grid { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px 18px; box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22); }
+    .card p, .card li { color: var(--card-text); }
+    .card ul { margin: 6px 0 0 18px; }
+    code { color: #14532d; background: #dcfce7; border-radius: 6px; padding: 2px 5px; }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide">
+      <div class="cover">
+        <p class="author">romulo da silva lira</p>
+        <div>
+          <h1>AgroSense - Horta Inteligente</h1>
+          <p class="hero-subtitle muted">Decisão de irrigação orientada por dados para aumentar eficiência hídrica e saúde vegetal.</p>
+          <div class="value-box">
+            <strong>Valor entregue:</strong>
+            transformar leituras de sensores em recomendação prática de irrigação, com base pronta para automação da bomba d'água.
+          </div>
+        </div>
+        <div class="flow">
+          <div class="node">Coleta (ESP32 + Sensores)</div>
+          <div class="arrow">↓</div>
+          <div class="node">Processamento de Dados</div>
+          <div class="arrow">↓</div>
+          <div class="node">Machine Learning</div>
+          <div class="arrow">↓</div>
+          <div class="node">Decisão de Irrigação</div>
+        </div>
+      </div>
+    </section>
+    <section class="slide"><h2>1. Análise Exploratória e Mineração</h2><div class="grid"><div class="card"><h3>1.1 Limpeza de Dados</h3><ul><li>Tratamento de ausentes e padronização de tipos.</li><li>Filtro de inconsistências com <code>alerta_anomalia == 0</code>.</li><li>Validação física dos sensores.</li></ul></div><div class="card"><h3>1.2 Exploração</h3><ul><li>Heatmap para correlação entre variáveis ambientais.</li><li>Série temporal de solo, temperatura e luz.</li></ul></div><div class="card"><h3>1.3 Interpretação</h3><ul><li>Luz e temperatura elevadas aceleram perda hídrica.</li><li>Granularidade alta melhora detecção de estresse.</li></ul></div><div class="card"><h3>Saída da Etapa</h3><p>Base confiável para modelagem preditiva.</p></div></div></section>
+    <section class="slide"><h2>2. Implementação de Modelos</h2><div class="grid"><div class="card"><h3>2.1 Split Temporal</h3><ul><li>Divisão 80/20 por ordem temporal.</li><li>Evita vazamento e simula operação real.</li></ul></div><div class="card"><h3>2.2 Random Forest</h3><ul><li>Classificação de <code>needs_irrigation_label</code>.</li><li>Entradas: solo, luz, temperatura, umidade e irrigado.</li></ul></div><div class="card"><h3>2.3 Refinamento</h3><ul><li>Busca de <code>max_depth</code> e <code>min_samples_leaf</code>.</li><li><code>TimeSeriesSplit</code> para generalização.</li></ul></div><div class="card"><h3>Resultado</h3><p>Modelo estável para apoiar decisão de irrigação.</p></div></div></section>
+    <section class="slide"><h2>3. Avaliação de Performance e Insights</h2><div class="grid"><div class="card"><h3>3.1 Métricas</h3><ul><li>F1-Score e Matriz de Confusão.</li><li>Leitura de erros críticos.</li></ul></div><div class="card"><h3>Risco Operacional</h3><ul><li>Falso negativo: deixar de irrigar quando necessário.</li><li>Impacto direto na saúde da planta.</li></ul></div><div class="card"><h3>3.2 Viabilidade</h3><ul><li>Modelo como cérebro da irrigação inteligente.</li><li>Conecta dados ambientais à ação de manejo.</li></ul></div><div class="card"><h3>Impacto</h3><p>Eficiência hídrica, sustentabilidade e base para automação.</p></div></div></section>
+  </div>
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    let current = 0;
+    function render() { deck.style.transform = `translateX(-${current * 100}vw)`; }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") current = Math.max(current - 1, 0);
+      render();
+    });
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta > 35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Horta Inteligente</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --text: #e5e7eb;
+      --muted: #cbd5e1;
+      --title: #bbf7d0;
+      --card-bg: #f8fafc;
+      --card-border: #cbd5e1;
+      --card-text: #0f172a;
+      --accent: #22c55e;
+      --accent-soft: #86efac;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .deck {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      transition: transform 0.45s ease;
+    }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      padding: 52px 64px;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%);
+    }
+    h1, h2, h3 { margin: 0 0 14px 0; }
+    h1 { font-size: 2.5rem; color: var(--title); }
+    h2 { font-size: 2rem; color: var(--title); }
+    h3 { font-size: 1.3rem; color: #075985; }
+    p, li { font-size: 1.08rem; line-height: 1.55; }
+    .muted { color: var(--muted); }
+
+    .cover {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+      height: calc(100vh - 104px);
+    }
+    .author {
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.95rem;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
+    .hero-subtitle {
+      margin-top: 10px;
+      max-width: 700px;
+      font-size: 1.2rem;
+    }
+    .value-box {
+      margin-top: 22px;
+      padding: 18px;
+      border-left: 4px solid var(--accent);
+      background: rgba(34, 197, 94, 0.08);
+      border-radius: 10px;
+      max-width: 740px;
+    }
+
+    .flow {
+      display: grid;
+      gap: 12px;
+    }
+    .node {
+      padding: 14px 16px;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px solid rgba(134, 239, 172, 0.4);
+      background: rgba(34, 197, 94, 0.12);
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      animation: reveal 0.5s forwards;
+    }
+    .node:nth-child(1) { animation-delay: 0.25s; }
+    .node:nth-child(2) { animation-delay: 0.55s; }
+    .node:nth-child(3) { animation-delay: 0.85s; }
+    .node:nth-child(4) { animation-delay: 1.15s; }
+    .arrow {
+      text-align: center;
+      color: var(--accent-soft);
+      font-size: 1.25rem;
+      animation: pulse 1.1s infinite;
+    }
+    @keyframes reveal { to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse { 0%,100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+    .grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+    }
+    .card p, .card li { color: var(--card-text); }
+    .card ul { margin: 6px 0 0 18px; }
+    code {
+      color: #14532d;
+      background: #dcfce7;
+      border-radius: 6px;
+      padding: 2px 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide">
+      <div class="cover">
+        <p class="author">romulo da silva lira</p>
+        <div>
+          <h1>AgroSense - Horta Inteligente</h1>
+          <p class="hero-subtitle muted">Decisão de irrigação orientada por dados para aumentar eficiência hídrica e saúde vegetal.</p>
+          <div class="value-box">
+            <strong>Valor entregue:</strong>
+            transformar leituras de sensores em recomendação prática de irrigação, com base pronta para automação da bomba d'água.
+          </div>
+        </div>
+        <div class="flow">
+          <div class="node">Coleta (ESP32 + Sensores)</div>
+          <div class="arrow">↓</div>
+          <div class="node">Processamento de Dados</div>
+          <div class="arrow">↓</div>
+          <div class="node">Machine Learning</div>
+          <div class="arrow">↓</div>
+          <div class="node">Decisão de Irrigação</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>1. Análise Exploratória e Mineração</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>1.1 Limpeza de Dados</h3>
+          <ul>
+            <li>Tratamento de ausentes e padronização de tipos.</li>
+            <li>Filtro de inconsistências com <code>alerta_anomalia == 0</code>.</li>
+            <li>Validação física dos sensores (0-100 para percentuais).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.2 Exploração</h3>
+          <ul>
+            <li>Heatmap para correlação entre variáveis ambientais.</li>
+            <li>Série temporal de <code>solo_percent</code>, <code>temperatura_c</code> e <code>luz_percent</code>.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.3 Interpretação</h3>
+          <ul>
+            <li>Luz e temperatura elevadas aceleram perda hídrica no solo.</li>
+            <li>Alta granularidade melhora detecção de estresse hídrico.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Saída da Etapa</h3>
+          <p>Base confiável para modelagem preditiva de irrigação.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>2. Implementação de Modelos</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>2.1 Split Temporal</h3>
+          <ul>
+            <li>Divisão 80/20 por ordem temporal.</li>
+            <li>Evita vazamento e simula cenário real de operação.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.2 Random Forest</h3>
+          <ul>
+            <li>Classificação de <code>needs_irrigation_label</code>.</li>
+            <li>Entradas: solo, luz, temperatura, umidade do ar e irrigado.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.3 Refinamento</h3>
+          <ul>
+            <li>Busca de <code>max_depth</code> e <code>min_samples_leaf</code>.</li>
+            <li>Validação com <code>TimeSeriesSplit</code> para generalização.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Resultado</h3>
+          <p>Modelo estável para apoiar decisão de irrigação e automação futura.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>3. Avaliação de Performance e Insights</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>3.1 Métricas</h3>
+          <ul>
+            <li>F1-Score para equilíbrio entre precisão e recall.</li>
+            <li>Matriz de confusão para analisar erros críticos.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Risco Operacional</h3>
+          <ul>
+            <li>Falso negativo é crítico: deixa de irrigar quando necessário.</li>
+            <li>Impacta vigor, crescimento e produtividade das plantas.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3.2 Viabilidade</h3>
+          <ul>
+            <li>Modelo atua como cérebro da irrigação inteligente.</li>
+            <li>Conecta dados ambientais a ação de manejo.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Impacto</h3>
+          <p>Maior eficiência hídrica, sustentabilidade e suporte à automação.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    let current = 0;
+    function render() { deck.style.transform = `translateX(-${current * 100}vw)`; }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") current = Math.max(current - 1, 0);
+      render();
+    });
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta > 35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Exercício 1</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1f2937;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --dark-text: #0f172a;
+      --card-light: #f8fafc;
+      --card-light-border: #cbd5e1;
+      --green: #22c55e;
+      --green-soft: #86efac;
+      --blue: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: "Segoe UI", Arial, sans-serif; background: var(--bg); color: var(--text); }
+    body { overflow: hidden; }
+
+    .deck { display: flex; width: 100vw; height: 100vh; transition: transform 0.5s ease; }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
+      padding: 44px 58px;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%);
+    }
+
+    h1, h2, h3 { margin: 0 0 14px 0; color: var(--green-soft); }
+    h1 { font-size: 2.5rem; }
+    h2 { font-size: 2rem; }
+    h3 { font-size: 1.4rem; color: #0369a1; }
+    p, li { color: var(--text); line-height: 1.55; font-size: 1.1rem; }
+    .muted { color: #cbd5e1; font-size: 1.08rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
+    .card {
+      background: var(--card-light);
+      border: 1px solid var(--card-light-border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+    }
+    .card p, .card li, .card ul { color: var(--dark-text); }
+    .card .muted { color: #334155; }
+    .tag { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(34, 197, 94, 0.2); color: #166534; font-size: 0.95rem; font-weight: 600; }
+    .warn { color: var(--amber); }
+    .risk { color: var(--danger); }
+    ul { margin: 8px 0 0 18px; }
+    code { color: #14532d; background: #dcfce7; padding: 2px 6px; border-radius: 6px; font-size: 1rem; }
+
+    .flow {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .node {
+      min-width: 170px;
+      text-align: center;
+      padding: 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: reveal 0.6s forwards;
+    }
+    .node:nth-child(1) { animation-delay: 0.3s; }
+    .node:nth-child(3) { animation-delay: 1.0s; }
+    .node:nth-child(5) { animation-delay: 1.7s; }
+    .node:nth-child(7) { animation-delay: 2.4s; }
+    .arrow {
+      font-size: 1.3rem;
+      color: var(--green-soft);
+      opacity: 0;
+      animation: pulse 1.2s infinite;
+    }
+    .arrow:nth-child(2) { animation-delay: 0.7s; opacity: 1; }
+    .arrow:nth-child(4) { animation-delay: 1.4s; opacity: 1; }
+    .arrow:nth-child(6) { animation-delay: 2.1s; opacity: 1; }
+
+    @keyframes reveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: translateX(0); opacity: 0.5; }
+      50% { transform: translateX(6px); opacity: 1; }
+    }
+
+    .author {
+      margin-top: 18px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #dbeafe;
+    }
+
+    .footer {
+      position: fixed;
+      bottom: 14px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      color: #cbd5e1;
+      font-size: 1rem;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 10px;
+      padding: 8px 12px;
+      backdrop-filter: blur(5px);
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+    <section class="slide">
+      <h1>AgroSense - Horta Inteligente</h1>
+      <p class="muted">Manjericão, Coentro e Pimenta de Cheiro | ESP32 + MQTT + Python + Machine Learning</p>
+      <div class="flow">
+        <div class="node">Coleta<br><span class="muted">ESP32 Sensores</span></div>
+        <div class="arrow">→</div>
+        <div class="node">Processamento<br><span class="muted">Limpeza + Features</span></div>
+        <div class="arrow">→</div>
+        <div class="node">Machine Learning<br><span class="muted">Random Forest</span></div>
+        <div class="arrow">→</div>
+        <div class="node">Decisão<br><span class="muted">Irrigar / Não Irrigar</span></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <span class="tag">Objetivo</span>
+          <p>Suportar decisão de irrigação com foco em eficiência hídrica, saúde vegetal e base para automação da bomba d'água.</p>
+        </div>
+        <div class="card">
+          <span class="tag">Dataset</span>
+          <p><code>agrosense_dataset.csv</code> com séries temporais de solo, luz, temperatura, umidade do ar e rótulo de necessidade de irrigação.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>1. Análise Exploratória e Mineração</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>1.1 Limpeza de Dados</h3>
+          <ul>
+            <li>Carregamento robusto sem depender de cabeçalho perfeito.</li>
+            <li>Tratamento de ausentes via mediana para sensores.</li>
+            <li>Filtro de inconsistências usando <code>alerta_anomalia == 0</code>.</li>
+            <li>Padronização de tipos numéricos e timestamp.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.2 Análise Exploratória</h3>
+          <ul>
+            <li>Heatmap de correlação entre variáveis ambientais e rótulo.</li>
+            <li>Série temporal: <code>solo_percent</code> versus <code>temperatura_c</code> e <code>luz_percent</code>.</li>
+            <li>Leitura de padrão diário e resposta do solo ao microclima.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>1.3 Interpretação Inicial</h3>
+          <ul>
+            <li>Maior luz e temperatura elevam evapotranspiração e secagem do solo.</li>
+            <li>Granularidade alta captura transições rápidas de estresse hídrico.</li>
+            <li>Permite ação preventiva antes de dano fisiológico.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Resultado da Etapa 1</h3>
+          <p>Dados confiáveis e contexto físico da horta para treinar modelo com base agronômica consistente.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>2. Implementação de Modelos</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>2.1 Separação de Dados</h3>
+          <ul>
+            <li>Split temporal 80/20 (treino/teste).</li>
+            <li>Evita vazamento entre leituras sequenciais.</li>
+            <li>Simula predição futura em operação real.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.2 Algoritmo</h3>
+          <ul>
+            <li>Classificador <code>RandomForestClassifier</code> (Scikit-learn).</li>
+            <li>Alvo: <code>needs_irrigation_label</code>.</li>
+            <li>Features: solo, luz, temperatura, umidade do ar e irrigado.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>2.3 Refinamento</h3>
+          <ul>
+            <li>Ajuste de <code>max_depth</code> e <code>min_samples_leaf</code>.</li>
+            <li>Validação por <code>TimeSeriesSplit</code> (foco em generalização).</li>
+            <li>Redução de overfitting em cenários climáticos variáveis.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Resultado da Etapa 2</h3>
+          <p>Modelo robusto para apoiar decisão operacional e integração futura com atuadores (bomba de irrigação).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <h2>3. Avaliação de Performance e Insights</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>3.1 Métricas de Desempenho</h3>
+          <ul>
+            <li>F1-Score para equilíbrio entre precisão e recall.</li>
+            <li>Matriz de confusão para mapear erros críticos.</li>
+            <li><span class="risk">Falso negativo</span>: não irrigar quando necessário, elevando risco de estresse e perda de vigor.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>3.2 Análise Crítica</h3>
+          <ul>
+            <li>Modelo atua como "cérebro" do sistema de irrigação inteligente.</li>
+            <li class="warn">Viável para recomendação em tempo quase real.</li>
+            <li>Base sólida para automação fechada com MQTT + relé de bomba.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Eficiência Hídrica e Sustentabilidade</h3>
+          <ul>
+            <li>Irrigação orientada por dados reduz desperdício de água.</li>
+            <li>Melhora saúde vegetal e estabilidade produtiva.</li>
+            <li>Diminui intervenções manuais e aumenta rastreabilidade.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Conclusão</h3>
+          <p>Conexão completa entre dados ambientais, inteligência de máquina e ação agronômica de irrigação.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">
+    <span>Projeto AgroSense</span>
+    <span id="counter">Slide 1/4</span>
+  </div>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    const counter = document.getElementById("counter");
+    let current = 0;
+
+    function render() {
+      deck.style.transform = `translateX(-${current * 100}vw)`;
+      counter.textContent = `Slide ${current + 1}/${total}`;
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft" || e.key === "PageUp") current = Math.max(current - 1, 0);
+      render();
+    });
+
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta > 35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kairos Air — BOT de Passagens Aéreas</title>
+
+  <link rel="stylesheet" href="node_modules/reveal.js/dist/reveal.css">
+
+  <style>
+    /* ════════════════════════════════════════════════
+       KAIROS AIR — TEMA INTERATIVO
+       Cores do template original (PPTX):
+         #A50033  vermelho escuro  → bullets, destaques
+         #BF4C70  rosa escuro      → seção label
+         #DB99AD  rosa claro       → linhas divisórias
+         #1E0A0A  quase preto      → texto corpo
+         #fdf1f4  rosa pálido      → fundos cards
+    ════════════════════════════════════════════════ */
+
+    :root {
+      --red:        #A50033;
+      --pink:       #BF4C70;
+      --pink-light: #DB99AD;
+      --bg-card:    #fdf1f4;
+      --text:       #1E0A0A;
+      --white:      #FFFFFF;
+    }
+
+    /* ── Base ── */
+    html, body { margin: 0; padding: 0; background: #0a0305; }
+
+    .reveal {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+      color: var(--text);
+    }
+
+    .reveal .slides { text-align: left; }
+    .reveal .slides section { padding: 0; box-sizing: border-box; }
+
+    .reveal h1,.reveal h2,.reveal h3,.reveal h4 {
+      font-family: 'Trebuchet MS', Arial, sans-serif;
+      text-transform: none;
+      letter-spacing: 0;
+      margin: 0;
+    }
+
+    /* Progresso e controles */
+    .reveal .progress { color: var(--red); height: 4px; }
+    .reveal .controls { color: var(--red); }
+    .reveal .slide-number {
+      background: transparent;
+      color: var(--pink);
+      font-family: 'Trebuchet MS', sans-serif;
+      font-size: 14px;
+    }
+
+    /* ────────────────────────────────────────────────
+       SLIDE 1 — CAPA
+    ──────────────────────────────────────────────── */
+    .slide-cover {
+      background-image: url('assets/image1.jpg') !important;
+      background-size: cover !important;
+      background-position: center !important;
+      display: flex !important;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* overlay escuro degradê */
+    .slide-cover::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(10,3,5,0.92) 0%,
+        rgba(10,3,5,0.55) 55%,
+        rgba(10,3,5,0.15) 100%
+      );
+      z-index: 1;
+    }
+
+    .slide-cover > * { position: relative; z-index: 2; }
+
+    .cover-logo {
+      position: absolute !important;
+      top: 32px; left: 52px;
+      width: 190px;
+      z-index: 3;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.5));
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(165,0,51,0.85);
+      backdrop-filter: blur(4px);
+      border-radius: 24px;
+      padding: 6px 18px;
+      font-size: 13px;
+      color: white;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0 0 18px 52px;
+      font-weight: 700;
+    }
+
+    .cover-title {
+      font-size: 42px !important;
+      font-weight: 700 !important;
+      color: white !important;
+      line-height: 1.2 !important;
+      margin: 0 0 0 52px !important;
+      text-shadow: 0 3px 12px rgba(0,0,0,0.6);
+    }
+
+    .cover-line {
+      width: 80px;
+      height: 3px;
+      background: var(--pink-light);
+      border-radius: 2px;
+      margin: 18px 0 18px 52px;
+    }
+
+    .cover-meta {
+      font-size: 15px;
+      color: rgba(255,255,255,0.82);
+      line-height: 2;
+      margin: 0 0 52px 52px;
+    }
+
+    /* ✈ Camada de aviões na capa (acima do overlay escuro) */
+    .slide-cover .planes-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    @keyframes flyAcross {
+      0%   { left: -12%; opacity: 0; transform: translateY(0) rotate(-8deg) scale(1); }
+      7%   { opacity: 1; }
+      93%  { opacity: 1; }
+      100% { left: 112%; opacity: 0; transform: translateY(-28px) rotate(-8deg) scale(1); }
+    }
+    @keyframes flyAcrossHigh {
+      0%   { left: -12%; opacity: 0; transform: translateY(0) rotate(12deg) scale(0.92); }
+      8%   { opacity: 1; }
+      92%  { opacity: 1; }
+      100% { left: 112%; opacity: 0; transform: translateY(18px) rotate(12deg) scale(0.92); }
+    }
+    .slide-cover .flying-plane {
+      position: absolute;
+      font-size: clamp(36px, 5.2vw, 56px);
+      line-height: 1;
+      color: #ffffff;
+      text-shadow:
+        0 0 14px rgba(165, 0, 51, 1),
+        0 0 28px rgba(255, 255, 255, 0.55),
+        0 3px 10px rgba(0, 0, 0, 0.85);
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+      animation: flyAcross 11s linear infinite;
+      pointer-events: none;
+      will-change: left, opacity, transform;
+    }
+    .slide-cover .flying-plane-1 {
+      bottom: 22%;
+      animation-duration: 11s;
+      animation-delay: 0s;
+    }
+    .slide-cover .flying-plane-2 {
+      bottom: 40%;
+      font-size: clamp(28px, 4vw, 44px);
+      animation-name: flyAcrossHigh;
+      animation-duration: 14s;
+      animation-delay: 3.5s;
+      color: #ffe8ee;
+    }
+    .slide-cover .flying-plane-3 {
+      bottom: 58%;
+      font-size: clamp(32px, 4.6vw, 50px);
+      animation-duration: 9s;
+      animation-delay: 1.2s;
+    }
+    .slide-cover .flying-plane-4 {
+      bottom: 72%;
+      font-size: clamp(22px, 3.2vw, 34px);
+      animation-name: flyAcrossHigh;
+      animation-duration: 16s;
+      animation-delay: 6s;
+      opacity: 0.92;
+    }
+
+    /* ────────────────────────────────────────────────
+       SLIDE 2 — SUMÁRIO
+    ──────────────────────────────────────────────── */
+    .slide-sumario {
+      background: white !important;
+      padding: 52px 80px !important;
+      display: flex !important;
+      flex-direction: column;
+    }
+
+    .sumario-titulo {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--red);
+      display: inline-block;
+      border-bottom: 3px solid var(--red);
+      padding-bottom: 8px;
+      margin-bottom: 40px;
+    }
+
+    .sumario-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 52px;
+    }
+
+    .sumario-item {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1.5px solid transparent;
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+
+    .sumario-item:hover {
+      background: var(--bg-card);
+      border-color: var(--pink-light);
+      transform: translateX(10px);
+    }
+
+    .sumario-num {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--red);
+      min-width: 48px;
+      opacity: 0.75;
+      line-height: 1;
+    }
+
+    .sumario-text {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* ────────────────────────────────────────────────
+       SLIDES DE CONTEÚDO (3–7)
+    ──────────────────────────────────────────────── */
+    .slide-content {
+      background: white !important;
+      display: flex !important;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Barra lateral esquerda animada */
+    .slide-content::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 5px;
+      background: linear-gradient(to bottom, var(--red), var(--pink-light));
+      animation: growBar 0.5s ease forwards;
+    }
+
+    @keyframes growBar {
+      from { height: 0; }
+      to   { height: 100%; }
+    }
+
+    .content-header {
+      padding: 26px 52px 0 44px;
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pink);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::after {
+      content: '';
+      display: inline-block;
+      width: 36px;
+      height: 1.5px;
+      background: var(--pink-light);
+      border-radius: 1px;
+    }
+
+    .content-header h2 {
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--text);
+      padding-bottom: 10px;
+      display: inline-block;
+      position: relative;
+    }
+
+    /* Linha que "desenha" embaixo do título */
+    .content-header h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 2.5px;
+      background: var(--pink-light);
+      border-radius: 2px;
+      width: 0;
+      animation: drawLine 0.6s ease 0.3s forwards;
+    }
+
+    @keyframes drawLine {
+      to { width: 100%; }
+    }
+
+    .content-body {
+      padding: 14px 44px 20px 44px;
+      flex: 1;
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    .content-text { flex: 1; min-width: 0; }
+
+    .lead-text {
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: var(--bg-card);
+      border-left: 3px solid var(--pink-light);
+      border-radius: 0 6px 6px 0;
+      line-height: 1.5;
+    }
+
+    .bullet-list { list-style: none; padding: 0; margin: 0; }
+
+    .bullet-list li {
+      font-size: 14px;
+      color: var(--text);
+      padding: 5px 0 5px 26px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .bullet-list li::before {
+      content: '→';
+      color: var(--red);
+      font-weight: 700;
+      font-size: 13px;
+      position: absolute;
+      left: 0;
+      top: 5px;
+    }
+
+    .bullet-list li strong { color: var(--red); font-weight: 700; }
+
+    .content-illo { flex-shrink: 0; padding-top: 4px; }
+
+    /* ────────────────────────────────────────────────
+       SLIDE SOLUÇÃO — FLOW STEPS
+    ──────────────────────────────────────────────── */
+    .flow-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 4px;
+    }
+
+    .flow-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border-left: 3px solid var(--pink-light);
+      font-size: 13px;
+      transition: all 0.35s ease;
+      line-height: 1.4;
+    }
+
+    .flow-step.reveal-active,
+    .flow-step.fragment.visible {
+      border-left-color: var(--red);
+      background: white;
+      box-shadow: 0 2px 12px rgba(165,0,51,0.1);
+    }
+
+    .flow-arrow {
+      text-align: center;
+      color: var(--pink-light);
+      font-size: 13px;
+      padding: 1px 0 1px 26px;
+    }
+
+    .flow-icon { font-size: 16px; }
+
+    /* ────────────────────────────────────────────────
+       SLIDE TECNOLOGIAS — TECH CARDS
+    ──────────────────────────────────────────────── */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .tech-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--pink-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: default;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tech-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--red);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+
+    .tech-card:hover {
+      background: white;
+      border-color: var(--red);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(165,0,51,0.14);
+    }
+
+    .tech-card:hover::before { transform: scaleX(1); }
+
+    .tech-icon { font-size: 20px; margin-bottom: 4px; display: block; }
+
+    .tech-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--red);
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .tech-desc { font-size: 11px; color: var(--text); opacity: 0.8; line-height: 1.4; }
+
+    /* ────────────────────────────────────────────────
+       SLIDE DEMONSTRAÇÃO — TERMINAL
+    ──────────────────────────────────────────────── */
+    .demo-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      gap: 20px;
+      padding: 14px 44px 20px 44px;
+      flex: 1;
+    }
+
+    .demo-col-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      border-bottom: 1.5px solid var(--pink-light);
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+    }
+
+    .terminal {
+      background: #110507;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #3a1020;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+    }
+
+    .terminal-bar {
+      background: #1e0a10;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .t-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .t-dot-r { background: #ff5f56; }
+    .t-dot-y { background: #ffbd2e; }
+    .t-dot-g { background: #27c93f; }
+
+    .terminal-title {
+      font-size: 11px;
+      color: rgba(240,208,216,0.45);
+      margin-left: 8px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .terminal-body {
+      padding: 14px 16px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #f0d0d8;
+      line-height: 1.9;
+      min-height: 180px;
+    }
+
+    .t-dim    { color: rgba(240,208,216,0.4); }
+    .t-red    { color: #ff6b8a; font-weight: 700; }
+    .t-green  { color: #85e89d; font-weight: 700; }
+    .t-yellow { color: #ffdf5d; font-weight: 700; }
+    .t-blue   { color: #79c0ff; }
+    .t-prompt { color: var(--pink-light); font-weight: 700; }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+    .t-cursor {
+      display: inline-block;
+      width: 7px; height: 13px;
+      background: #f0d0d8;
+      vertical-align: text-bottom;
+      animation: blink 1s step-end infinite;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--red);
+      font-weight: 700;
+    }
+
+    @keyframes pulse-dot { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.4);opacity:0.6} }
+    .live-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse-dot 1.4s ease infinite;
+    }
+
+    /* ────────────────────────────────────────────────
+       SLIDE OBRIGADO
+    ──────────────────────────────────────────────── */
+    .slide-thanks {
+      background-image: url('assets/image1.jpg') !important;
+      background-size: cover !important;
+      background-position: center !important;
+      display: flex !important;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide-thanks::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+        rgba(8,2,3,0.88) 0%,
+        rgba(60,5,20,0.72) 100%
+      );
+      z-index: 1;
+    }
+
+    .slide-thanks > * { position: relative; z-index: 2; }
+
+    .thanks-logo {
+      width: 210px;
+      margin-bottom: 28px;
+      filter: brightness(0) invert(1);
+      opacity: 0.9;
+    }
+
+    .thanks-title {
+      font-size: 44px !important;
+      font-weight: 700 !important;
+      color: white !important;
+      margin-bottom: 10px !important;
+    }
+
+    .thanks-sub {
+      font-size: 20px;
+      color: rgba(255,255,255,0.7);
+      margin-bottom: 28px;
+    }
+
+    .thanks-email {
+      font-size: 14px;
+      color: var(--pink-light);
+      border: 1.5px solid var(--pink-light);
+      padding: 8px 24px;
+      border-radius: 24px;
+      display: inline-block;
+      transition: all 0.3s;
+    }
+
+    .thanks-email:hover {
+      background: rgba(219,153,173,0.15);
+    }
+
+    /* Pulse ring */
+    @keyframes ring-pulse {
+      0%   { transform: scale(0.9); opacity: 0.6; }
+      100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    .pulse-ring {
+      position: absolute;
+      width: 260px; height: 260px;
+      border-radius: 50%;
+      border: 2px solid rgba(219,153,173,0.4);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation: ring-pulse 2.5s ease-out infinite;
+      z-index: 0;
+    }
+
+    .pulse-ring:nth-child(2) { animation-delay: 0.8s; }
+    .pulse-ring:nth-child(3) { animation-delay: 1.6s; }
+
+    /* ────────────────────────────────────────────────
+       SVG ANIMATIONS
+    ──────────────────────────────────────────────── */
+
+    /* Linha de rota que "desenha" no mapa */
+    @keyframes drawRoute {
+      from { stroke-dashoffset: 200; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .route-line {
+      stroke-dasharray: 200;
+      stroke-dashoffset: 200;
+      animation: drawRoute 2s ease 0.5s forwards;
+    }
+
+    /* Avião na rota */
+    @keyframes moveOnRoute {
+      0%   { offset-distance: 0%;   opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 1; }
+      100% { offset-distance: 100%; opacity: 0; }
+    }
+
+    /* Engrenagem giratória */
+    @keyframes spin {
+      from { transform-origin: center; transform: rotate(0deg); }
+      to   { transform-origin: center; transform: rotate(360deg); }
+    }
+
+    .gear-spin {
+      animation: spin 8s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .gear-spin-rev {
+      animation: spin 12s linear infinite reverse;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    /* Preço piscando */
+    @keyframes priceFlash {
+      0%, 100% { color: var(--red); }
+      50%       { color: var(--pink); }
+    }
+
+    .price-animate { animation: priceFlash 2s ease infinite; }
+
+    /* ────────────────────────────────────────────────
+       FRAGMENTS
+    ──────────────────────────────────────────────── */
+    .reveal .fragment { transition: all 0.4s ease; }
+    .reveal .fragment.fade-up { transform: translateY(24px); }
+    .reveal .fragment.fade-up.visible { transform: translateY(0); }
+
+    /* ────────────────────────────────────────────────
+       FLUXOGRAMA (Slide Solução)
+    ──────────────────────────────────────────────── */
+    .fluxo-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      margin: 10px 0 8px 0;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+
+    .fluxo-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: var(--bg-card);
+      border: 2px solid var(--pink-light);
+      border-radius: 10px;
+      padding: 10px 10px 8px 10px;
+      min-width: 110px;
+      max-width: 130px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: default;
+      flex-shrink: 0;
+    }
+
+    .fluxo-box:hover {
+      background: white;
+      border-color: var(--red);
+      transform: translateY(-4px);
+      box-shadow: 0 6px 16px rgba(165,0,51,0.14);
+    }
+
+    .fluxo-icon { font-size: 22px; margin-bottom: 5px; }
+
+    .fluxo-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red);
+      line-height: 1.3;
+      margin-bottom: 3px;
+    }
+
+    .fluxo-desc {
+      font-size: 9.5px;
+      color: var(--text);
+      opacity: 0.75;
+      line-height: 1.3;
+    }
+
+    .fluxo-arrow {
+      color: var(--pink-light);
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+      padding: 0 3px;
+      line-height: 1;
+    }
+
+    .fluxo-box.highlight {
+      border-color: var(--red);
+      background: white;
+    }
+
+    .fluxo-loop-label {
+      font-size: 9px;
+      color: var(--pink);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    /* ────────────────────────────────────────────────
+       PRÁTICAS DE CONTROLE
+    ──────────────────────────────────────────────── */
+    .controle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .controle-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--pink-light);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: all 0.25s ease;
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .controle-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; bottom: 0;
+      width: 4px;
+      background: var(--red);
+      border-radius: 10px 0 0 10px;
+    }
+
+    .controle-card:hover {
+      background: white;
+      border-color: var(--red);
+      transform: translateX(4px);
+      box-shadow: 0 4px 14px rgba(165,0,51,0.12);
+    }
+
+    .controle-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .controle-card-desc {
+      font-size: 11.5px;
+      color: var(--text);
+      line-height: 1.45;
+      opacity: 0.85;
+    }
+
+    /* ────────────────────────────────────────────────
+       EVIDÊNCIAS
+    ──────────────────────────────────────────────── */
+    .evidencia-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .evidencia-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--pink-light);
+      border-radius: 12px;
+      padding: 14px 10px 12px;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: default;
+      position: relative;
+    }
+
+    .evidencia-card:hover {
+      background: white;
+      border-color: var(--red);
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(165,0,51,0.15);
+    }
+
+    .evidencia-icon { font-size: 32px; margin-bottom: 8px; display: block; }
+
+    .evidencia-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 5px;
+    }
+
+    .evidencia-desc {
+      font-size: 10.5px;
+      color: var(--text);
+      opacity: 0.75;
+      line-height: 1.4;
+    }
+
+    .evidencia-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--red);
+      color: white;
+      font-size: 8px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    /* Badge — evidência por capturas de tela */
+    .evid-print-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #1a1a2e;
+      border: 1.5px solid #e05c00;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: #e05c00;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    .evid-print-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #e05c00;
+      animation: pulse-dot 1.2s ease infinite;
+    }
+
+    /* ────────────────────────────────────────────────
+       HINTS DE TECLADO
+    ──────────────────────────────────────────────── */
+    #key-hints {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      font-size: 11px;
+      color: rgba(191,76,112,0.5);
+      font-family: 'Trebuchet MS', sans-serif;
+      z-index: 9999;
+      display: flex;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    #key-hints kbd {
+      background: rgba(191,76,112,0.15);
+      border-radius: 3px;
+      padding: 1px 5px;
+      color: rgba(191,76,112,0.8);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Dica de teclas -->
+<div id="key-hints">
+  <span><kbd>→</kbd> avançar</span>
+  <span><kbd>←</kbd> voltar</span>
+  <span><kbd>F</kbd> tela cheia</span>
+  <span><kbd>ESC</kbd> visão geral</span>
+</div>
+
+<div class="reveal">
+<div class="slides">
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 1 — CAPA
+══════════════════════════════════════════════ -->
+<section class="slide-cover" data-transition="fade">
+
+  <div class="planes-layer" aria-hidden="true">
+    <span class="flying-plane flying-plane-1">✈</span>
+    <span class="flying-plane flying-plane-2">✈</span>
+    <span class="flying-plane flying-plane-3">✈</span>
+    <span class="flying-plane flying-plane-4">✈</span>
+  </div>
+  <img class="cover-logo" src="assets/image2.png" alt="AX Academy">
+
+  <div class="cover-badge fragment fade-in" data-fragment-index="0">
+    🤖 RPA · Automação · Python
+  </div>
+
+  <h2 class="cover-title fragment fade-up" data-fragment-index="1">
+    BOT Buscador e alerta<br>de passagens aéreas
+  </h2>
+
+  <div class="cover-line fragment fade-in" data-fragment-index="2"></div>
+
+  <div class="cover-meta fragment fade-in" data-fragment-index="3">
+    Aluno: <strong style="color:white">Rômulo Lira</strong><br>
+    AX Academy · Digital Transformation · Abril / 2026
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 2 — SUMÁRIO
+══════════════════════════════════════════════ -->
+<section class="slide-sumario" data-transition="slide">
+
+  <div class="sumario-titulo">Sumário</div>
+
+  <div class="sumario-grid">
+    <div class="sumario-item fragment fade-up" data-fragment-index="0">
+      <span class="sumario-num">01</span>
+      <span class="sumario-text">Problema</span>
+    </div>
+    <div class="sumario-item fragment fade-up" data-fragment-index="1">
+      <span class="sumario-num">02</span>
+      <span class="sumario-text">Contexto</span>
+    </div>
+    <div class="sumario-item fragment fade-up" data-fragment-index="2">
+      <span class="sumario-num">03</span>
+      <span class="sumario-text">Solução &amp; Fluxograma</span>
+    </div>
+    <div class="sumario-item fragment fade-up" data-fragment-index="3">
+      <span class="sumario-num">04</span>
+      <span class="sumario-text">Práticas de Controle</span>
+    </div>
+    <div class="sumario-item fragment fade-up" data-fragment-index="4">
+      <span class="sumario-num">05</span>
+      <span class="sumario-text">Tecnologias</span>
+    </div>
+    <div class="sumario-item fragment fade-up" data-fragment-index="5">
+      <span class="sumario-num">06</span>
+      <span class="sumario-text">Demonstração</span>
+    </div>
+    <div class="sumario-item fragment fade-up" data-fragment-index="6">
+      <span class="sumario-num">07</span>
+      <span class="sumario-text">Evidências</span>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 3 — PROBLEMA
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 01</div>
+    <h2>Problema</h2>
+  </div>
+
+  <div class="content-body">
+    <div class="content-text">
+      <p class="lead-text">
+        Monitorar preços de passagens para o destino desejado pode ser
+        algo <strong>cansativo e ineficiente</strong>.
+      </p>
+      <ul class="bullet-list">
+        <li class="fragment fade-up">
+          <strong>Passagens aéreas variam de preço</strong> várias vezes ao dia.
+        </li>
+        <li class="fragment fade-up">
+          <strong>Acessar sites manualmente</strong> e repetidamente para encontrar uma boa oferta é trabalhoso.
+        </li>
+        <li class="fragment fade-up">
+          <strong>É fácil perder uma promoção</strong> por não estar online no momento certo.
+        </li>
+        <li class="fragment fade-up">
+          <strong>Comparar preços</strong> entre datas e companhias consome muito tempo.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Ilustração: monitor com preços subindo -->
+    <div class="content-illo">
+      <svg width="220" height="210" viewBox="0 0 220 210" xmlns="http://www.w3.org/2000/svg">
+        <!-- Monitor -->
+        <rect x="20" y="15" width="165" height="112" rx="10" fill="#fdf1f4" stroke="#DB99AD" stroke-width="2.5"/>
+        <rect x="32" y="27" width="141" height="88" rx="5" fill="white" stroke="#DB99AD" stroke-width="1.5"/>
+        <!-- Barra de URL -->
+        <rect x="36" y="31" width="133" height="14" rx="3" fill="#fdf1f4"/>
+        <text x="44" y="42" font-family="Courier New" font-size="8" fill="#BF4C70">google.com/flights</text>
+        <!-- Linha 1 - preço normal -->
+        <rect x="36" y="50" width="133" height="18" rx="3" fill="#f0fdf4"/>
+        <text x="44" y="63" font-family="Trebuchet MS,sans-serif" font-size="11" fill="#1E0A0A">LATAM    Direto</text>
+        <text x="148" y="63" font-family="Trebuchet MS,sans-serif" font-size="11" fill="#1a7a3a" font-weight="bold">R$ 689</text>
+        <!-- Linha 2 - subindo -->
+        <rect x="36" y="71" width="133" height="18" rx="3" fill="#fff8f0"/>
+        <text x="44" y="84" font-family="Trebuchet MS,sans-serif" font-size="11" fill="#1E0A0A">GOL      1 escala</text>
+        <text x="143" y="84" font-family="Trebuchet MS,sans-serif" font-size="11" fill="#A50033" font-weight="bold" class="price-animate">R$ 712 ↑</text>
+        <!-- Linha 3 -->
+        <rect x="36" y="92" width="133" height="18" rx="3" fill="#fff3f5"/>
+        <text x="44" y="105" font-family="Trebuchet MS,sans-serif" font-size="11" fill="#1E0A0A">Azul     1 escala</text>
+        <text x="136" y="105" font-family="Trebuchet MS,sans-serif" font-size="11" fill="#BF4C70" font-weight="bold">R$ 834 ↑↑</text>
+        <!-- Pé do monitor -->
+        <rect x="97" y="127" width="21" height="15" rx="2" fill="#DB99AD"/>
+        <rect x="78" y="142" width="59" height="7" rx="3" fill="#DB99AD"/>
+        <!-- Pessoa frustrada -->
+        <circle cx="185" cy="158" r="20" fill="#fdf1f4" stroke="#BF4C70" stroke-width="2"/>
+        <text x="174" y="164" font-size="18">😤</text>
+        <!-- Balão de fala -->
+        <path d="M165 138 Q150 124 163 116 Q180 108 186 120 Q192 132 175 135 Z"
+              fill="#fdf1f4" stroke="#DB99AD" stroke-width="1.5"/>
+        <text x="158" y="128" font-family="sans-serif" font-size="13" fill="#A50033" font-weight="bold">?!</text>
+        <!-- Relógio -->
+        <circle cx="42" cy="178" r="18" fill="none" stroke="#A50033" stroke-width="2"/>
+        <line x1="42" y1="178" x2="42" y2="164" stroke="#A50033" stroke-width="2" stroke-linecap="round"/>
+        <line x1="42" y1="178" x2="53" y2="181" stroke="#A50033" stroke-width="2" stroke-linecap="round"/>
+        <text x="26" y="204" font-family="Trebuchet MS,sans-serif" font-size="9" fill="#BF4C70">tempo perdido</text>
+      </svg>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 4 — CONTEXTO
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 02</div>
+    <h2>Contexto</h2>
+  </div>
+
+  <div class="content-body">
+    <div class="content-text">
+      <p class="lead-text">Por que esse problema é relevante?</p>
+      <ul class="bullet-list">
+        <li class="fragment fade-up">
+          <strong>O Brasil é continental</strong> — voar é muitas vezes a única opção prática de deslocamento.
+        </li>
+        <li class="fragment fade-up">
+          <strong>Rotas como Manaus → São Paulo</strong> cobram preços altamente variáveis, dependendo do dia e da antecedência.
+        </li>
+        <li class="fragment fade-up">
+          <strong>Google Flights e apps de viagem</strong> não notificam proativamente com base em critérios personalizados.
+        </li>
+        <li class="fragment fade-up">
+          <strong>O avanço da automação (RPA)</strong> permite criar agentes que executam tarefas repetitivas no lugar do usuário.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Mapa do Brasil animado -->
+    <div class="content-illo">
+      <svg width="210" height="210" viewBox="0 0 210 210" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <defs>
+          <filter id="planeGlowCtx" x="-60%" y="-60%" width="220%" height="220%">
+            <feDropShadow dx="0" dy="0" stdDeviation="1.2" flood-color="#ffffff" flood-opacity="0.95"/>
+            <feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#A50033" flood-opacity="0.9"/>
+          </filter>
+        </defs>
+        <ellipse cx="105" cy="105" rx="78" ry="88" fill="#fdf1f4" stroke="#DB99AD" stroke-width="2"/>
+        <!-- Contorno simplificado do Brasil -->
+        <path d="M105 28 C128 28 148 42 152 62 C158 80 148 92 157 108
+                 C164 124 156 142 144 152 C132 164 118 170 105 172
+                 C92 170 78 164 66 152 C54 142 46 124 53 108
+                 C62 92 52 80 58 62 C62 42 82 28 105 28Z"
+              fill="#f0d5dd" stroke="#BF4C70" stroke-width="2.5"/>
+        <!-- Trajetos invisíveis (definidos antes dos aviões) -->
+        <path id="route-path" d="M82,72 L120,135" fill="none" stroke="none"/>
+        <path id="route-path-arch" d="M175,48 Q105,98 38,152" fill="none" stroke="none"/>
+        <path id="route-path-sweep" d="M48,42 Q118,105 172,118" fill="none" stroke="none"/>
+        <path id="route-path-low" d="M165,165 Q105,120 52,88" fill="none" stroke="none"/>
+        <!-- Manaus -->
+        <circle cx="82" cy="72" r="7" fill="#A50033"/>
+        <circle cx="82" cy="72" r="14" fill="none" stroke="#A50033" stroke-width="1.5" opacity="0.3">
+          <animate attributeName="r" values="7;20;7" dur="2s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <text x="67" y="63" font-family="Trebuchet MS,sans-serif" font-size="9" fill="#A50033" font-weight="bold">MAO</text>
+        <!-- São Paulo -->
+        <circle cx="120" cy="135" r="7" fill="#A50033"/>
+        <circle cx="120" cy="135" r="14" fill="none" stroke="#A50033" stroke-width="1.5" opacity="0.3">
+          <animate attributeName="r" values="7;20;7" dur="2s" begin="1s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.5;0;0.5" dur="2s" begin="1s" repeatCount="indefinite"/>
+        </circle>
+        <text x="125" y="145" font-family="Trebuchet MS,sans-serif" font-size="9" fill="#A50033" font-weight="bold">GRU</text>
+        <!-- Linha de rota MAO→GRU animada -->
+        <line x1="82" y1="72" x2="120" y2="135" stroke="#A50033" stroke-width="2.5"
+              stroke-dasharray="200" class="route-line"/>
+        <!-- Aviões na rota (maiores, contraste, brilho) -->
+        <text font-family="'Segoe UI Emoji', 'Apple Color Emoji', sans-serif" font-size="26" font-weight="700"
+              fill="#A50033" stroke="#ffffff" stroke-width="0.45" filter="url(#planeGlowCtx)" text-anchor="middle">
+          <animateMotion dur="3.2s" repeatCount="indefinite" rotate="auto">
+            <mpath xlink:href="#route-path"/>
+          </animateMotion>
+          ✈
+        </text>
+        <text font-family="'Segoe UI Emoji', 'Apple Color Emoji', sans-serif" font-size="20" font-weight="700"
+              fill="#BF4C70" stroke="#ffffff" stroke-width="0.4" filter="url(#planeGlowCtx)" text-anchor="middle">
+          <animateMotion dur="4.8s" repeatCount="indefinite" rotate="auto" begin="0.8s">
+            <mpath xlink:href="#route-path-arch"/>
+          </animateMotion>
+          ✈
+        </text>
+        <text font-family="'Segoe UI Emoji', 'Apple Color Emoji', sans-serif" font-size="22" font-weight="700"
+              fill="#A50033" stroke="#ffffff" stroke-width="0.4" filter="url(#planeGlowCtx)" text-anchor="middle">
+          <animateMotion dur="3.6s" repeatCount="indefinite" rotate="auto" begin="1.6s">
+            <mpath xlink:href="#route-path-sweep"/>
+          </animateMotion>
+          ✈
+        </text>
+        <text font-family="'Segoe UI Emoji', 'Apple Color Emoji', sans-serif" font-size="18" font-weight="700"
+              fill="#8B1538" stroke="#ffffff" stroke-width="0.35" filter="url(#planeGlowCtx)" text-anchor="middle">
+          <animateMotion dur="5.2s" repeatCount="indefinite" rotate="auto" begin="2.4s">
+            <mpath xlink:href="#route-path-low"/>
+          </animateMotion>
+          ✈
+        </text>
+        <!-- Label preço variável -->
+        <rect x="52" y="175" width="106" height="24" rx="6" fill="#A50033"/>
+        <text x="105" y="191" font-family="Trebuchet MS,sans-serif" font-size="11"
+              fill="white" text-anchor="middle" font-weight="bold">Preços variáveis</text>
+      </svg>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 5 — SOLUÇÃO + FLUXOGRAMA
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 03</div>
+    <h2>Solução &amp; Fluxograma</h2>
+  </div>
+
+  <div class="content-body" style="flex-direction:column; gap:10px;">
+
+    <p class="lead-text" style="margin-bottom:0;">
+      <strong>Kairos Air</strong> — robô de monitoramento de passagens aéreas com alertas automáticos.
+      O fluxo abaixo é executado de forma autônoma, podendo se repetir indefinidamente:
+    </p>
+
+    <!-- Fluxograma horizontal -->
+    <div class="fluxo-container">
+
+      <div class="fluxo-box fragment fade-up" data-fragment-index="0">
+        <span class="fluxo-icon">⚙️</span>
+        <div class="fluxo-title">Configuração</div>
+        <div class="fluxo-desc">Origem · Destino · Data · Intervalo</div>
+      </div>
+      <div class="fluxo-arrow fragment fade-in" data-fragment-index="1">→</div>
+
+      <div class="fluxo-box fragment fade-up" data-fragment-index="2">
+        <span class="fluxo-icon">🌐</span>
+        <div class="fluxo-title">Google Flights</div>
+        <div class="fluxo-desc">Chrome automático (headless ou visível)</div>
+      </div>
+      <div class="fluxo-arrow fragment fade-in" data-fragment-index="3">→</div>
+
+      <div class="fluxo-box fragment fade-up" data-fragment-index="4">
+        <span class="fluxo-icon">🔍</span>
+        <div class="fluxo-title">Extração</div>
+        <div class="fluxo-desc">Preço · CIA aérea · Nº de escalas via JS</div>
+      </div>
+      <div class="fluxo-arrow fragment fade-in" data-fragment-index="5">→</div>
+
+      <div class="fluxo-box fragment fade-up" data-fragment-index="6">
+        <span class="fluxo-icon">📊</span>
+        <div class="fluxo-title">Regra de Negócio</div>
+        <div class="fluxo-desc">Filtra e ordena pelo menor preço</div>
+      </div>
+      <div class="fluxo-arrow fragment fade-in" data-fragment-index="7">→</div>
+
+      <div class="fluxo-box fragment fade-up" data-fragment-index="8">
+        <span class="fluxo-icon">📧</span>
+        <div class="fluxo-title">Notificação</div>
+        <div class="fluxo-desc">E-mail SMTP · CSV · Log</div>
+      </div>
+      <div class="fluxo-arrow fragment fade-in" data-fragment-index="9">→</div>
+
+      <div class="fluxo-box highlight fragment fade-up" data-fragment-index="10">
+        <span class="fluxo-icon">🔁</span>
+        <div class="fluxo-title">Monitor</div>
+        <div class="fluxo-desc">Aguarda intervalo e reinicia o ciclo</div>
+      </div>
+
+    </div>
+
+    <!-- Seta de volta indicando o loop -->
+    <div class="fragment fade-in" data-fragment-index="11" style="text-align:center; color:var(--pink); font-size:12px; font-weight:700; letter-spacing:0.05em;">
+      ↺ &nbsp; Loop contínuo — o bot age no <em>momento certo</em> sem intervenção humana
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 6 — PRÁTICAS DE CONTROLE
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 04</div>
+    <h2>Práticas de Controle</h2>
+  </div>
+
+  <div class="content-body" style="flex-direction:column; gap:0;">
+    <p class="lead-text" style="margin-bottom:10px;">
+      O bot foi projetado com práticas que garantem <strong>confiabilidade</strong>,
+      <strong>observabilidade</strong> e <strong>rastreabilidade</strong> em toda execução.
+    </p>
+
+    <div class="controle-grid">
+
+      <div class="controle-card fragment fade-up" data-fragment-index="0">
+        <div class="controle-card-title">📋 Log Persistente</div>
+        <div class="controle-card-desc">
+          Arquivo <code>logs/execution.log</code> gerado automaticamente.
+          Cada execução registra timestamp, parâmetros, resultados e erros com traceback completo.
+        </div>
+      </div>
+
+      <div class="controle-card fragment fade-up" data-fragment-index="1">
+        <div class="controle-card-title">🔄 Monitor Periódico</div>
+        <div class="controle-card-desc">
+          O módulo <code>monitor.py</code> executa o bot em <em>loop contínuo</em>
+          com intervalo configurável (padrão: 60 min), reiniciando automaticamente após cada ciclo.
+        </div>
+      </div>
+
+      <div class="controle-card fragment fade-up" data-fragment-index="2">
+        <div class="controle-card-title">🛡️ Tratamento de Erros</div>
+        <div class="controle-card-desc">
+          Blocos <code>try/except</code> isolam falhas por execução.
+          Um erro em uma busca <strong>não derruba o loop</strong> — o bot registra e continua.
+        </div>
+      </div>
+
+      <div class="controle-card fragment fade-up" data-fragment-index="3">
+        <div class="controle-card-title">🔒 Configuração via .env</div>
+        <div class="controle-card-desc">
+          Credenciais de e-mail (SMTP, senha) são lidas de variáveis de ambiente via
+          <code>python-dotenv</code>, nunca expostas no código-fonte.
+        </div>
+      </div>
+
+      <div class="controle-card fragment fade-up" data-fragment-index="4">
+        <div class="controle-card-title">🕵️ Modo Headless</div>
+        <div class="controle-card-desc">
+          O Chrome pode rodar em <em>segundo plano</em> sem janela visível,
+          ideal para servidores e execução contínua em produção.
+        </div>
+      </div>
+
+      <div class="controle-card fragment fade-up" data-fragment-index="5">
+        <div class="controle-card-title">📁 Evidência em CSV</div>
+        <div class="controle-card-desc">
+          Cada busca gera um arquivo <code>.csv</code> timestampado com todos os voos encontrados,
+          possibilitando auditoria e análise histórica de preços.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 7 — TECNOLOGIAS
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 05</div>
+    <h2>Tecnologias</h2>
+  </div>
+
+  <div class="content-body" style="flex-direction: column;">
+    <p class="lead-text" style="margin-bottom:14px;">
+      O projeto foi desenvolvido inteiramente em <strong>Python 3.11+</strong>,
+      combinando ferramentas modernas de automação, notificação e interface.
+    </p>
+
+    <div class="tech-grid">
+
+      <div class="tech-card fragment fade-up" data-fragment-index="0">
+        <span class="tech-icon">🐍</span>
+        <span class="tech-name">Python 3.11+</span>
+        <span class="tech-desc">Linguagem principal — tipagem, lógica e orquestração</span>
+      </div>
+
+      <div class="tech-card fragment fade-up" data-fragment-index="1">
+        <span class="tech-icon">🤖</span>
+        <span class="tech-name">BotCity Framework</span>
+        <span class="tech-desc">Core RPA — controle de navegador e orquestração Maestro</span>
+      </div>
+
+      <div class="tech-card fragment fade-up" data-fragment-index="2">
+        <span class="tech-icon">🌐</span>
+        <span class="tech-name">Selenium + WebDriver</span>
+        <span class="tech-desc">Automação do Chrome — navegação e extração de dados via JS</span>
+      </div>
+
+      <div class="tech-card fragment fade-up" data-fragment-index="3">
+        <span class="tech-icon">📧</span>
+        <span class="tech-name">SMTP / Gmail</span>
+        <span class="tech-desc">Notificações automáticas por e-mail ao concluir cada busca</span>
+      </div>
+
+      <div class="tech-card fragment fade-up" data-fragment-index="4">
+        <span class="tech-icon">📊</span>
+        <span class="tech-name">Pandas + CSV</span>
+        <span class="tech-desc">Manipulação e persistência de resultados de voos</span>
+      </div>
+
+      <div class="tech-card fragment fade-up" data-fragment-index="5">
+        <span class="tech-icon">🖥️</span>
+        <span class="tech-name">PySide6 (Qt)</span>
+        <span class="tech-desc">Interface gráfica desktop para configuração visual do bot</span>
+      </div>
+
+    </div>
+
+    <!-- Engrenagens decorativas no rodapé -->
+    <div style="position:absolute;bottom:14px;right:44px;opacity:0.18">
+      <svg width="90" height="90" viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+        <g class="gear-spin">
+          <circle cx="32" cy="45" r="22" fill="none" stroke="#A50033" stroke-width="5" stroke-dasharray="10,6"/>
+          <circle cx="32" cy="45" r="10" fill="#fdf1f4" stroke="#A50033" stroke-width="3"/>
+        </g>
+        <g class="gear-spin-rev">
+          <circle cx="70" cy="32" r="16" fill="none" stroke="#BF4C70" stroke-width="4" stroke-dasharray="8,5"/>
+          <circle cx="70" cy="32" r="7" fill="#fdf1f4" stroke="#BF4C70" stroke-width="2.5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 8 — DEMONSTRAÇÃO
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 06</div>
+    <h2>Demonstração</h2>
+  </div>
+
+  <div class="demo-layout">
+
+    <!-- Coluna esquerda: o que será mostrado -->
+    <div>
+      <div class="demo-col-title">O que será mostrado</div>
+      <ul class="bullet-list">
+        <li class="fragment fade-up">
+          <strong>Interface Gráfica (GUI)</strong> — configuração de origem, destino, datas e retorno
+        </li>
+        <li class="fragment fade-up">
+          <strong>Execução do bot</strong> — Chrome abre o Google Flights automaticamente
+        </li>
+        <li class="fragment fade-up">
+          <strong>Extração de resultados</strong> — preços, cias aéreas e escalas em tempo real
+        </li>
+        <li class="fragment fade-up">
+          <strong>Relatório gerado</strong> — e-mail enviado e CSV salvo no disco
+        </li>
+        <li class="fragment fade-up">
+          <strong>Monitor periódico</strong> — vigilância contínua a cada intervalo
+        </li>
+      </ul>
+
+      <div class="evid-print-badge fragment fade-up">
+        <span class="evid-print-dot"></span>
+        📸 &nbsp;Evidência automática: <strong>capturas de tela (PNG)</strong> em <code>evidencia/run_*</code> — sem gravação de áudio
+      </div>
+
+      <div class="live-badge fragment fade-in">
+        <span class="live-dot"></span>
+        Execução ao vivo durante a apresentação
+      </div>
+    </div>
+
+    <!-- Coluna direita: terminal animado -->
+    <div>
+      <div class="demo-col-title">Saída do bot</div>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <span class="t-dot t-dot-r"></span>
+          <span class="t-dot t-dot-y"></span>
+          <span class="t-dot t-dot-g"></span>
+          <span class="terminal-title">kairos_air — python main.py</span>
+        </div>
+        <div class="terminal-body" id="terminal-output">
+          <span class="t-dim"># Kairos Air v1.0 — iniciando...</span><br>
+          <span class="t-prompt">$</span> python main.py<br>
+          <span id="term-line-1" style="display:none">
+            <span class="t-blue">[INFO]</span> Scraper carregado ✓<br>
+          </span>
+          <span id="term-line-2" style="display:none">
+            <span class="t-blue">[INFO]</span> Abrindo Google Flights...<br>
+          </span>
+          <span id="term-line-3" style="display:none">
+            <span class="t-yellow">[BUSCA]</span> MAO → GRU · 2026-05-20<br>
+          </span>
+          <span id="term-line-4" style="display:none">
+            <span class="t-blue">[INFO]</span> Aguardando carregamento...<br>
+          </span>
+          <span id="term-line-5" style="display:none">
+            <span class="t-green">[OK]</span> 3 opções de voo encontradas:<br>
+          </span>
+          <span id="term-line-6" style="display:none">
+            &nbsp;&nbsp;✈ <span class="t-green">R$ 689,90</span>  LATAM    Direto<br>
+          </span>
+          <span id="term-line-7" style="display:none">
+            &nbsp;&nbsp;✈ <span class="t-yellow">R$ 712,00</span>  GOL      1 escala<br>
+          </span>
+          <span id="term-line-8" style="display:none">
+            &nbsp;&nbsp;✈ <span class="t-yellow">R$ 834,50</span>  Azul     1 escala<br>
+          </span>
+          <span id="term-line-9" style="display:none">
+            <span class="t-green">[OK]</span> E-mail enviado → romulo.lira@ufam.edu.br<br>
+          </span>
+          <span id="term-line-10" style="display:none">
+            <span class="t-green">[OK]</span> Salvo em <span class="t-blue">resultados.csv</span><br>
+          </span>
+          <span id="term-line-11" style="display:none">
+            <span class="t-green">[OK]</span> Prints em <span class="t-blue">evidencia/run_*</span> (formulário + resultados)<br>
+          </span>
+          <span id="term-line-12" style="display:none">
+            <span class="t-dim"># Próxima busca em 360 min.</span><br>
+          </span>
+          <span class="t-cursor"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 9 — EVIDÊNCIAS
+══════════════════════════════════════════════ -->
+<section class="slide-content" data-transition="slide">
+
+  <div class="content-header">
+    <div class="section-label">Seção 07</div>
+    <h2>Evidências</h2>
+  </div>
+
+  <div class="content-body" style="flex-direction:column; gap:10px;">
+    <p class="lead-text" style="margin-bottom:4px;">
+      O bot gera <strong>artefatos concretos</strong> a cada execução — rastreáveis, verificáveis e auditáveis.
+    </p>
+
+    <div class="evidencia-grid">
+
+      <div class="evidencia-card fragment fade-up" data-fragment-index="0">
+        <span class="evidencia-badge">AO VIVO</span>
+        <span class="evidencia-icon">🖥️</span>
+        <div class="evidencia-title">Terminal / Log</div>
+        <div class="evidencia-desc">
+          Saída estruturada no console com timestamp,<br>
+          parâmetros, resultados e status de cada etapa.<br>
+          Arquivo <code>logs/execution.log</code> persistido em disco.
+        </div>
+      </div>
+
+      <div class="evidencia-card fragment fade-up" data-fragment-index="1">
+        <span class="evidencia-badge">GERADO</span>
+        <span class="evidencia-icon">📄</span>
+        <div class="evidencia-title">Arquivo CSV</div>
+        <div class="evidencia-desc">
+          Todos os voos encontrados salvos em <code>resultados.csv</code>
+          com colunas: origem, destino, preço, cia aérea, escalas e data da busca.
+        </div>
+      </div>
+
+      <div class="evidencia-card fragment fade-up" data-fragment-index="2">
+        <span class="evidencia-badge">ENVIADO</span>
+        <span class="evidencia-icon">📧</span>
+        <div class="evidencia-title">E-mail de Alerta</div>
+        <div class="evidencia-desc">
+          Relatório HTML enviado automaticamente via SMTP/Gmail
+          com as melhores opções encontradas e link para o Google Flights.
+        </div>
+      </div>
+
+      <div class="evidencia-card fragment fade-up" data-fragment-index="3">
+        <span class="evidencia-badge">PNG</span>
+        <span class="evidencia-icon">📸</span>
+        <div class="evidencia-title">Capturas de tela</div>
+        <div class="evidencia-desc">
+          A cada teste o robô salva <strong>prints do navegador</strong> na pasta
+          <code>evidencia/run_…</code> (formulário preenchido, lista de voos, erros).
+          Desligue com <code>KAIROS_EVIDENCIA=0</code> no ambiente, se quiser.
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Linha de validação -->
+    <div class="fragment fade-in" data-fragment-index="4"
+         style="text-align:center; font-size:12px; color:var(--pink); font-weight:700; margin-top:2px;">
+      ✅ &nbsp;Cada artefato pode ser exibido ao vivo ou entregue como comprovação da execução
+    </div>
+
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════════════
+     SLIDE 10 — OBRIGADO
+══════════════════════════════════════════════ -->
+<section class="slide-thanks" data-transition="fade" data-background-image="assets/image1.jpg">
+
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+  <div class="pulse-ring"></div>
+
+  <img class="thanks-logo" src="assets/image2.png" alt="AX Academy">
+
+  <h2 class="thanks-title fragment fade-up">Obrigado!</h2>
+  <p class="thanks-sub fragment fade-in">Dúvidas?</p>
+  <div class="thanks-email fragment fade-in">romulo.lira@ufam.edu.br</div>
+
+</section>
+
+</div><!-- /slides -->
+</div><!-- /reveal -->
+
+<script src="node_modules/reveal.js/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    progress: true,
+    controls: true,
+    controlsLayout: 'edges',
+    transition: 'slide',
+    transitionSpeed: 'default',
+    backgroundTransition: 'fade',
+    center: false,
+    width: 1280,
+    height: 720,
+    margin: 0,
+    minScale: 0.3,
+    maxScale: 2.0,
+    autoAnimateDuration: 0.8,
+    autoAnimateEasing: 'ease-out',
+    keyboard: {
+      70: () => document.documentElement.requestFullscreen?.(),
+    },
+  });
+
+  /* ── Terminal: exibe linhas com delay quando o slide Demo é apresentado ── */
+  Reveal.on('slidechanged', ({ indexh }) => {
+    // Slide Demo = índice 7 (0-based): Capa·Sumário·Problema·Contexto·Solução·Práticas·Tecno·Demo
+    if (indexh === 7) {
+      const lines = 12;
+      for (let i = 1; i <= lines; i++) {
+        setTimeout(() => {
+          const el = document.getElementById('term-line-' + i);
+          if (el) el.style.display = 'inline';
+        }, i * 420);
+      }
+    } else {
+      // reset ao sair do slide
+      for (let i = 1; i <= 12; i++) {
+        const el = document.getElementById('term-line-' + i);
+        if (el) el.style.display = 'none';
+      }
+    }
+  });
+
+  /* ── Contador de preço animado (slide 3 — Problema) ── */
+  let priceInterval = null;
+  Reveal.on('slidechanged', ({ indexh }) => {
+    clearInterval(priceInterval);
+    if (indexh === 2) {
+      const priceEls = document.querySelectorAll('.price-animate');
+      const prices = [712, 734, 698, 756, 712, 689, 801, 712];
+      let idx = 0;
+      priceInterval = setInterval(() => {
+        priceEls.forEach(el => {
+          if (el.textContent.includes('R$')) {
+            idx = (idx + 1) % prices.length;
+            el.textContent = `R$ ${prices[idx]} ↑`;
+          }
+        });
+      }, 1800);
+    }
+  });
+
+  /* ── Esconde hints de teclado após 8s ── */
+  setTimeout(() => {
+    const hints = document.getElementById('key-hints');
+    if (hints) hints.style.transition = 'opacity 1s';
+    if (hints) hints.style.opacity = '0';
+  }, 8000);
+</script>
+</body>
+</html>

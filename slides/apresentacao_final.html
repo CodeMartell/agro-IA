@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgroSense - Horta Inteligente</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111827;
+      --text: #ffffff;
+      --muted: #d1d5db;
+      --accent: #22c55e;
+      --accent-soft: #86efac;
+      --line: rgba(148, 163, 184, 0.35);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .deck { display: flex; width: 100vw; height: 100vh; transition: transform 0.45s ease; }
+    .slide {
+      width: 100vw; height: 100vh; flex-shrink: 0; overflow: auto;
+      padding: 36px 48px 56px;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--panel) 45%, #0b1120 100%);
+    }
+    h1, h2, h3, h4 { margin: 0 0 8px 0; color: #fff; }
+    h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
+    h2 { font-size: clamp(1.4rem, 3vw, 2rem); }
+    h3 { font-size: clamp(1rem, 1.8vw, 1.2rem); color: #bbf7d0; }
+    h4 { font-size: 0.95rem; color: #86efac; }
+    p, li { font-size: clamp(0.92rem, 1.25vw, 1.02rem); line-height: 1.45; color: #fff; }
+    .muted { color: var(--muted); }
+
+    /* ── CAPA ── */
+    .cover {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+      height: calc(100vh - 92px);
+    }
+    .author {
+      position: absolute; top: 4px; right: 6px;
+      font-size: 0.9rem; color: #cbd5e1; opacity: 0.9;
+    }
+    .hero-subtitle { margin-top: 10px; max-width: 700px; font-size: 1.15rem; }
+    .value-box {
+      margin-top: 18px;
+      background: linear-gradient(135deg, #15803d 0%, #16a34a 100%);
+      border: 1px solid rgba(187,247,208,0.65);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 16px 18px; max-width: 740px;
+    }
+    .flow-col { display: grid; gap: 10px; }
+    .flow-col .node {
+      text-align: center; padding: 13px 16px; border-radius: 10px;
+      font-weight: 600; background: rgba(34,197,94,0.12);
+      border: 1px solid rgba(134,239,172,0.4);
+    }
+    .flow-col .arrow {
+      text-align: center; color: var(--accent-soft);
+      font-size: 1.2rem; animation: pulse 1.1s infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:.5} 50%{opacity:1} }
+
+    /* ── SLIDES DE CONTEUDO ── */
+    .section-header {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 10px; gap: 10px;
+    }
+    .badge {
+      font-size: 0.8rem; padding: 3px 9px; border-radius: 999px;
+      background: rgba(34,197,94,0.2); color: #bbf7d0;
+      border: 1px solid rgba(134,239,172,0.4); white-space: nowrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 11px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(200px, 1fr)); gap: 11px; }
+    .card {
+      background: rgba(31,41,55,0.97);
+      border: 1px solid var(--line);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .card ul { margin: 5px 0 0 17px; padding: 0; }
+    .fn-label {
+      display: inline-block; font-size: 0.75rem; font-family: "Consolas", monospace;
+      background: rgba(56,189,248,0.15); border: 1px solid rgba(125,211,252,0.4);
+      color: #bae6fd; border-radius: 5px; padding: 2px 7px; margin-bottom: 6px;
+    }
+    code {
+      color: #d1fae5; background: rgba(6,78,59,0.65);
+      border-radius: 5px; padding: 2px 4px; font-size: 0.9em;
+    }
+    pre {
+      background: rgba(0,0,0,0.45); border: 1px solid rgba(134,239,172,0.25);
+      border-radius: 8px; padding: 9px 12px; margin: 8px 0 0;
+      font-size: 0.78rem; line-height: 1.55; overflow-x: auto;
+      color: #d1fae5; font-family: "Consolas","Fira Mono",monospace;
+    }
+    pre code { background: none; padding: 0; }
+    .result-box {
+      background: rgba(21,128,61,0.22); border: 1px solid rgba(134,239,172,0.4);
+      border-radius: 8px; padding: 9px 12px; margin-bottom: 8px;
+    }
+    .kpi { font-size: 1.2rem; font-weight: 700; color: #86efac; margin: 0 0 2px; }
+    .small { font-size: 0.85rem; color: var(--muted); }
+    .highlight-card {
+      background: rgba(21,128,61,0.18);
+      border-color: rgba(134,239,172,0.45);
+    }
+
+    .counter {
+      position: fixed; right: 12px; bottom: 10px; z-index: 20;
+      font-size: 0.9rem; color: #e5e7eb; background: rgba(15,23,42,0.85);
+      border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px;
+    }
+
+    @media (max-width: 900px) {
+      .slide { padding: 20px 16px 52px; }
+      .cover { grid-template-columns: 1fr; height: auto; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .author { position: static; margin-bottom: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <!-- SLIDE 1: CAPA -->
+    <section class="slide">
+      <div class="cover">
+        <div>
+          <h1>AgroSense &mdash; Horta Inteligente</h1>
+          <p class="hero-subtitle muted">Decisão de irrigação orientada por dados para aumentar eficiência hídrica e saúde vegetal.</p>
+          <div class="value-box">
+            <strong>Valor entregue:</strong> transformar leituras de sensores em recomendação prática de irrigação, com base pronta para automação da bomba d'água.
+          </div>
+        </div>
+        <div class="flow-col">
+          <p class="author">Rômulo da Silva Lira</p>
+          <div class="node">Coleta<br><small>ESP32 + Sensores</small></div>
+          <div class="arrow">&#8595;</div>
+          <div class="node">Processamento<br><small>Limpeza e Qualidade</small></div>
+          <div class="arrow">&#8595;</div>
+          <div class="node">Machine Learning<br><small>Random Forest</small></div>
+          <div class="arrow">&#8595;</div>
+          <div class="node">Decisão<br><small>Irrigar / Não Irrigar</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: ANALISE EXPLORATORIA -->
+    <section class="slide">
+      <div class="section-header">
+        <h2>1. Análise Exploratória e Mineração</h2>
+        <span class="badge">Rubrica 1.1 &bull; 1.2 &bull; 1.3</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="fn-label">carregar_e_limpar(caminho_csv)</span>
+          <h3>1.1 Limpeza de Dados</h3>
+          <ul>
+            <li>Dataset: <code>agrosense_dataset.csv</code> — 421.327 linhas brutas, 11 colunas.</li>
+            <li>Esquema fixo aplicado: <code>timestamp_iso, luz_percent, solo_percent, temperatura_c, umidade_ar_percent, alerta_anomalia</code>.</li>
+            <li>Ausentes imputados pela <strong>mediana</strong> de cada variável de sensor.</li>
+            <li>Removidas leituras com <code>alerta_anomalia != 0</code> (sensor sinalizou dado ruim).</li>
+            <li>Filtro físico: percentuais entre 0–100%, temperatura entre -5°C e 60°C.</li>
+          </ul>
+          <pre><code>df = df[df["alerta_anomalia"].fillna(1) == 0]
+df = df[
+  df["luz_percent"].between(0,100)
+  &amp; df["solo_percent"].between(0,100)
+  &amp; df["temperatura_c"].between(-5,60)
+]</code></pre>
+        </div>
+        <div class="card">
+          <span class="fn-label">gerar_analise_exploratoria(df, output_dir)</span>
+          <h3>1.2 Análise Exploratória</h3>
+          <ul>
+            <li><strong>Heatmap:</strong> correlação entre todas as variáveis e o rótulo <code>needs_irrigation_label</code>.</li>
+            <li><strong>Série temporal:</strong> <code>solo_percent</code> (eixo esquerdo) vs. <code>temperatura_c</code> e <code>luz_percent</code> (eixo direito), reamostrado a cada 5 min.</li>
+            <li>Gerados: <code>outputs/heatmap_correlacao.png</code> e <code>outputs/serie_temporal_solo_temp_luz.png</code>.</li>
+          </ul>
+          <pre><code>amostra = (df.set_index("timestamp_iso")
+             .resample("5min").mean())
+ax2 = ax1.twinx()  # dois eixos Y no mesmo gráfico</code></pre>
+          <h3 style="margin-top:10px;">1.3 O que os dados revelam</h3>
+          <ul>
+            <li>Quando <code>luz_percent</code> e <code>temperatura_c</code> sobem, <code>solo_percent</code> cai mais rápido — evapotranspiração em ação.</li>
+            <li>Alta frequência (leituras a cada ~6 s) permite agir antes do estresse hídrico se instalar.</li>
+            <li><code>solo_percent</code> tem correlação fortemente negativa com o rótulo — confirma que solo seco é o principal gatilho de irrigação.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: IMPLEMENTACAO DE MODELOS -->
+    <section class="slide">
+      <div class="section-header">
+        <h2>2. Implementação de Modelos</h2>
+        <span class="badge">Rubrica 2.1 &bull; 2.2 &bull; 2.3</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="fn-label">separar_treino_teste_temporal(df, proporcao_treino=0.8)</span>
+          <h3>2.1 Separação de Dados — Split Temporal 80/20</h3>
+          <ul>
+            <li>Corte no índice temporal, <strong>não aleatório</strong>: primeiros 80% = treino, últimos 20% = teste.</li>
+            <li>Evita vazamento de informação — leituras vizinhas no tempo não contaminam a avaliação.</li>
+            <li>Simula o cenário real: o modelo aprende com o passado e prevê o futuro.</li>
+          </ul>
+          <pre><code>features = ["luz_percent","solo_percent",
+            "temperatura_c","umidade_ar_percent","irrigado"]
+corte    = int(len(df) * 0.8)
+x_train  = df.loc[:corte-1, features]
+x_test   = df.loc[corte:,   features]</code></pre>
+        </div>
+        <div class="card">
+          <span class="fn-label">refinar_modelo(x_train, y_train)</span>
+          <h3>2.2 Random Forest + 2.3 Refinamento</h3>
+          <ul>
+            <li>Algoritmo: <code>RandomForestClassifier</code> com <code>n_estimators=250</code>.</li>
+            <li>Alvo: <code>needs_irrigation_label</code> (0 = não irrigar, 1 = irrigar).</li>
+            <li><code>class_weight="balanced"</code> compensa desbalanceamento de classes.</li>
+            <li>Busca em grade: <code>max_depth</code> em {5, 8, 12, None} × <code>min_samples_leaf</code> em {1, 3, 5, 10} = 16 combinações.</li>
+            <li>Validação com <code>TimeSeriesSplit(n_splits=4)</code> — 4 janelas temporais distintas, critério: maior F1 médio.</li>
+            <li><code>max_depth</code> e <code>min_samples_leaf</code> maiores evitam memorização de ruído do sensor.</li>
+          </ul>
+          <pre><code>tscv = TimeSeriesSplit(n_splits=4)
+for depth in [5, 8, 12, None]:
+  for leaf in [1, 3, 5, 10]:
+    modelo = RandomForestClassifier(
+      max_depth=depth,
+      min_samples_leaf=leaf,
+      class_weight="balanced")
+    # avalia F1 em cada fold temporal</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: AVALIACAO -->
+    <section class="slide">
+      <div class="section-header">
+        <h2>3. Avaliação de Performance e Insights</h2>
+        <span class="badge">Rubrica 3.1 &bull; 3.2</span>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <span class="fn-label">avaliar_modelo(modelo, x_test, y_test, output_dir)</span>
+          <h3>3.1 Métricas de Desempenho</h3>
+          <div class="result-box">
+            <p class="kpi">F1-Score (teste): 1.0000</p>
+            <p>Matriz: <code>[[26819, 0], [0, 54974]]</code></p>
+            <p class="small">81.793 amostras de teste. Zero erros de classificação.</p>
+          </div>
+          <ul>
+            <li><strong>F1-Score</strong> equilibra precisão e recall — ideal para dados com classes desbalanceadas.</li>
+            <li><strong>0 falsos negativos:</strong> nenhuma irrigação necessária foi ignorada.</li>
+            <li><strong>0 falsos positivos:</strong> nenhuma irrigação desnecessária foi recomendada.</li>
+          </ul>
+          <pre><code>pred = modelo.predict(x_test)
+f1   = f1_score(y_test, pred)     # 1.0
+cm   = confusion_matrix(y_test, pred)
+# Salva: outputs/matriz_confusao.png
+# Salva: outputs/metricas_modelo.json</code></pre>
+        </div>
+        <div class="card">
+          <h3>Por que Falso Negativo é o erro mais crítico?</h3>
+          <ul>
+            <li>FN = modelo diz "não irrigar" quando a planta precisa de água.</li>
+            <li>Consequência: estresse hídrico, queda de crescimento, risco de morte da planta.</li>
+            <li>Manjericão, coentro e pimenta são <strong>sensíveis à seca</strong> — FN é inaceitável.</li>
+            <li>Recall = 1.0 garante que 100% dos casos de irrigação foram detectados.</li>
+          </ul>
+          <h3 style="margin-top:12px;">3.2 Viabilidade do Sistema</h3>
+          <ul>
+            <li>Modelo é o <strong>"cérebro"</strong>: recebe dados do ESP32 via MQTT e decide irrigação.</li>
+            <li>Pipeline já gera <code>metricas_modelo.json</code> com todos os parâmetros auditáveis.</li>
+            <li>Próximo passo: conectar saída do modelo ao relé da bomba d'água.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: PROXIMOS PASSOS -->
+    <section class="slide">
+      <div class="section-header">
+        <h2>Próximos Passos do Projeto</h2>
+        <span class="badge">Visão Futura</span>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div class="card">
+          <h3>Automação da Bomba</h3>
+          <ul>
+            <li>Integrar saída do modelo ao ESP32 via MQTT.</li>
+            <li>Quando <code>prediction == 1</code>, acionar relé da bomba d'água.</li>
+            <li>Fechar o ciclo: sensor &#8594; modelo &#8594; atuador.</li>
+          </ul>
+          <pre><code>if prediction == 1:
+    relay.on()   # aciona bomba
+else:
+    relay.off()  # mantém desligada</code></pre>
+        </div>
+        <div class="card">
+          <h3>Monitoramento em Tempo Real</h3>
+          <ul>
+            <li>Dashboard com leituras ao vivo dos sensores.</li>
+            <li>Histórico de irrigações realizadas vs. recomendadas pelo modelo.</li>
+            <li>Alertas automáticos de anomalia de sensor.</li>
+            <li>Base: <code>monitor_horta.py</code> já existe no projeto.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Evolução do Modelo</h3>
+          <ul>
+            <li>Adicionar <strong>previsão do tempo</strong> como feature (Open-Meteo API já integrada no projeto).</li>
+            <li>Retreino periódico com novos dados coletados da horta.</li>
+            <li>Expandir para outras culturas e tamanhos de horta.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card highlight-card" style="margin-top:10px;">
+        <h3>Fluxo Completo Planejado</h3>
+        <p>
+          <strong>ESP32 + Sensores</strong> &#8594; coleta solo, luz, temperatura e umidade &#8594;
+          publica via <strong>MQTT</strong> &#8594; Python aplica modelo <strong>Random Forest</strong> &#8594;
+          decisão enviada de volta via MQTT &#8594; <strong>relé aciona bomba</strong> &#8594;
+          horta irrigada de forma eficiente e autônoma.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="counter" id="counter">Slide 1/5</div>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const total = deck.children.length;
+    const counter = document.getElementById("counter");
+    let current = 0;
+    function render() {
+      deck.style.transform = `translateX(-${current * 100}vw)`;
+      counter.textContent = `Slide ${current + 1}/${total}`;
+    }
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "PageDown") current = Math.min(current + 1, total - 1);
+      if (e.key === "ArrowLeft"  || e.key === "PageUp")   current = Math.max(current - 1, 0);
+      render();
+    });
+    let touchStartX = 0;
+    window.addEventListener("touchstart", (e) => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    window.addEventListener("touchend", (e) => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (delta < -35) current = Math.min(current + 1, total - 1);
+      if (delta >  35) current = Math.max(current - 1, 0);
+      render();
+    }, { passive: true });
+    render();
+  </script>
+</body>
+</html>

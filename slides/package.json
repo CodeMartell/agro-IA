@@ -1,0 +1,18 @@
+{
+  "name": "kairos-air-slides",
+  "version": "1.0.0",
+  "description": "Apresentação Kairos Air — BOT de monitoramento de passagens aéreas",
+  "scripts": {
+    "start": "npx serve . -l 3030 --no-clipboard",
+    "dev": "marp --server --watch presentation.md",
+    "build": "marp presentation.md --html --output index.html",
+    "pdf": "marp presentation.md --pdf --output kairos-air.pdf",
+    "pptx": "marp presentation.md --pptx --output kairos-air.pptx"
+  },
+  "devDependencies": {
+    "@marp-team/marp-cli": "^4.0.0"
+  },
+  "dependencies": {
+    "reveal.js": "^6.0.0"
+  }
+}
